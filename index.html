@@ -436,9 +436,21 @@ section {
 }
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(6, 1fr);
   gap: 1rem;
 }
+.gallery-category {
+  grid-column: 1 / -1;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--cyan);
+  padding: 1.5rem 0 0.5rem;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--panel-border-soft);
+  margin-bottom: 0.5rem;
+}
+.gallery-category:first-child { padding-top: 0; }
 .gallery-tile {
   position: relative;
   height: 240px;
@@ -542,7 +554,7 @@ section {
 .lightbox-prev:hover, .lightbox-next:hover { transform: translateY(-50%); }
 
 @media (max-width: 768px) {
-  .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+  .gallery-grid { grid-template-columns: repeat(3, 1fr); }
   .gallery-tile { height: 180px; }
   .lightbox-prev { left: 0.5rem; width: 44px; height: 44px; font-size: 1.5rem; }
   .lightbox-next { right: 0.5rem; width: 44px; height: 44px; font-size: 1.5rem; }
@@ -664,6 +676,7 @@ section {
 @media (max-width: 480px) {
   .nav-links a { font-size: 0.7rem; }
   .skills-grid { grid-template-columns: 1fr; }
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); }
   .hero-stats { flex-direction: column; gap: 0.75rem; }
   .contact-links { flex-direction: column; align-items: center; }
   .section-label { font-size: 0.65rem; }
@@ -1524,107 +1537,108 @@ document.querySelectorAll('.skill-card, .project-item, .data-readout').forEach((
 // ===== GALLERY =====
 // Adding images: drop new files into gallery/ folder, then add an entry here with the character name.
 const galleryData = [
-  { file: 'CharacterIllustration_0.png',  name: 'Amelia — 艾米莉亚' },
-  { file: 'CharacterIllustration_1.png',  name: 'One — 一' },
-  { file: 'CharacterIllustration_2.png',  name: 'Olivia — 奥利维亚' },
-  { file: 'CharacterIllustration_3.png',  name: 'Luna — 露娜' },
-  { file: 'CharacterIllustration_4.png',  name: 'Marilyn — 玛丽琳' },
-  { file: 'CharacterIllustration_5.png',  name: 'Natalie — 娜塔莉' },
-  { file: 'CharacterIllustration_6.png',  name: 'Sofia — 索菲亚' },
-  { file: 'CharacterIllustration_7.png',  name: 'Alyson — 艾莉森' },
-  { file: 'CharacterIllustration_8.png',  name: 'Zoe — 佐伊' },
-  { file: 'CharacterIllustration_9.png',  name: 'Lillian — 莉莉安' },
-  { file: 'CharacterIllustration_10.png', name: 'Clara — 克拉拉' },
-  { file: 'CharacterIllustration_11.png', name: 'Regina — 瑞金娜' },
-  { file: 'CharacterIllustration_12.png', name: 'Lilith — 莉莉丝' },
-  { file: 'CharacterIllustration_13.png', name: 'Fiona — 菲奥娜' },
-  { file: 'CharacterIllustration_14.png', name: 'Juliana — 朱莉安娜' },
-  { file: 'CharacterIllustration_15.png', name: 'Alessandra — 艾莉森诺拉' },
-  { file: 'CharacterIllustration_16.png', name: 'Alejandra — 艾莉森达' },
-  { file: 'CharacterIllustration_17.png', name: 'Samantha — 萨曼莎' },
-  { file: 'CharacterIllustration_18.png', name: 'Cecilia — 茜茜莉亚' },
-  { file: 'CharacterIllustration_19.png', name: 'Nora — 诺拉' },
-  { file: 'CharacterIllustration_20.png', name: 'Zero — 零' },
-  { file: 'CharacterIllustration_21.png', name: 'SeaTide — 海潮' },
-  { file: 'CharacterIllustration_22.png', name: 'LittleBear — 小熊' },
-  { file: 'CharacterIllustration_23.png', name: 'WarriorMaiden — 战姬' },
-  { file: 'CharacterIllustration_24.png', name: 'Violet — 紫罗兰' },
-  { file: 'CharacterIllustration_25.png', name: 'Flame — 火焰' },
-  { file: 'CharacterIllustration_26.png', name: 'Gale — 疾风' },
-  { file: 'CharacterIllustration_27.png', name: 'OrangeLight — 橙光' },
-  { file: 'CharacterIllustration_28.png', name: 'Tianji — 天玑' },
-  { file: 'CharacterIllustration_29.png', name: 'Spring — 春' },
-  // Game screenshots — placeholder names, tell me the right names to update
-  { file: '001.webp', name: 'Screenshot 001' },
-  { file: '002.webp', name: 'Screenshot 002' },
-  { file: '003.webp', name: 'Screenshot 003' },
-  { file: '004.webp', name: 'Screenshot 004' },
-  { file: '005.webp', name: 'Screenshot 005' },
-  { file: '006.webp', name: 'Screenshot 006' },
-  { file: '007.webp', name: 'Screenshot 007' },
-  { file: '008.webp', name: 'Screenshot 008' },
-  { file: '009.webp', name: 'Screenshot 009' },
-  { file: '010.webp', name: 'Screenshot 010' },
-  { file: '011.webp', name: 'Screenshot 011' },
-  { file: '012.webp', name: 'Screenshot 012' },
-  { file: '013.webp', name: 'Screenshot 013' },
-  { file: '014.webp', name: 'Screenshot 014' },
-  { file: '015.webp', name: 'Screenshot 015' },
-  { file: '016.webp', name: 'Screenshot 016' },
-  { file: '017.webp', name: 'Screenshot 017' },
-  { file: '018.webp', name: 'Screenshot 018' },
-  { file: '019.webp', name: 'Screenshot 019' },
-  { file: '020.webp', name: 'Screenshot 020' },
-  { file: '021.webp', name: 'Screenshot 021' },
-  { file: '022.webp', name: 'Screenshot 022' },
-  { file: '023.webp', name: 'Screenshot 023' },
-  { file: '024.webp', name: 'Screenshot 024' },
-  { file: '025.webp', name: 'Screenshot 025' },
-  { file: '026.webp', name: 'Screenshot 026' },
-  { file: '027.webp', name: 'Screenshot 027' },
-  { file: '028.webp', name: 'Screenshot 028' },
-  { file: '029.webp', name: 'Screenshot 029' },
-  { file: '030.webp', name: 'Screenshot 030' },
-  { file: '031.webp', name: 'Screenshot 031' },
-  { file: '032.webp', name: 'Screenshot 032' },
-  { file: '033.webp', name: 'Screenshot 033' },
-  { file: '034.webp', name: 'Screenshot 034' },
-  { file: '035.webp', name: 'Screenshot 035' },
-  { file: '036.webp', name: 'Screenshot 036' },
-  { file: '037.webp', name: 'Screenshot 037' },
-  { file: '038.webp', name: 'Screenshot 038' },
-  { file: '039.webp', name: 'Screenshot 039' },
-  { file: '040.webp', name: 'Screenshot 040' },
-  { file: '041.webp', name: 'Screenshot 041' },
-  { file: '042.webp', name: 'Screenshot 042' },
-  { file: '043.webp', name: 'Screenshot 043' },
-  { file: '044.webp', name: 'Screenshot 044' },
-  { file: '045.webp', name: 'Screenshot 045' },
-  { file: '046.webp', name: 'Screenshot 046' },
-  { file: '047.webp', name: 'Screenshot 047' },
-  { file: '048.webp', name: 'Screenshot 048' },
-  { file: '049.webp', name: 'Screenshot 049' },
-  { file: '050.webp', name: 'Screenshot 050' },
-  { file: '051.webp', name: 'Screenshot 051' },
-  { file: '052.webp', name: 'Screenshot 052' },
-  { file: '053.webp', name: 'Screenshot 053' },
-  { file: '054.webp', name: 'Screenshot 054' },
-  { file: '055.webp', name: 'Screenshot 055' },
-  { file: '056.webp', name: 'Screenshot 056' },
-  { file: '057.webp', name: 'Screenshot 057' },
-  { file: '058.webp', name: 'Screenshot 058' },
-  { file: '059.webp', name: 'Screenshot 059' },
-  { file: '060.webp', name: 'Screenshot 060' },
-  { file: '101.webp', name: 'Screenshot 101' },
-  { file: '102.webp', name: 'Screenshot 102' },
-  { file: '103.webp', name: 'Screenshot 103' },
-  { file: '104.webp', name: 'Screenshot 104' },
-  { file: '105.webp', name: 'Screenshot 105' },
-  { file: '106.webp', name: 'Screenshot 106' },
-  { file: '107.webp', name: 'Screenshot 107' },
-  { file: '108.webp', name: 'Screenshot 108' },
-  { file: '109.webp', name: 'Screenshot 109' },
-  { file: '110.webp', name: 'Screenshot 110' },
+  // === 游戏人物 ===
+  { file: 'CharacterIllustration_0.png',  name: 'Amelia — 艾米莉亚', cat: '游戏人物' },
+  { file: 'CharacterIllustration_1.png',  name: 'One — 一', cat: '游戏人物' },
+  { file: 'CharacterIllustration_2.png',  name: 'Olivia — 奥利维亚', cat: '游戏人物' },
+  { file: 'CharacterIllustration_3.png',  name: 'Luna — 露娜', cat: '游戏人物' },
+  { file: 'CharacterIllustration_4.png',  name: 'Marilyn — 玛丽琳', cat: '游戏人物' },
+  { file: 'CharacterIllustration_5.png',  name: 'Natalie — 娜塔莉', cat: '游戏人物' },
+  { file: 'CharacterIllustration_6.png',  name: 'Sofia — 索菲亚', cat: '游戏人物' },
+  { file: 'CharacterIllustration_7.png',  name: 'Alyson — 艾莉森', cat: '游戏人物' },
+  { file: 'CharacterIllustration_8.png',  name: 'Zoe — 佐伊', cat: '游戏人物' },
+  { file: 'CharacterIllustration_9.png',  name: 'Lillian — 莉莉安', cat: '游戏人物' },
+  { file: 'CharacterIllustration_10.png', name: 'Clara — 克拉拉', cat: '游戏人物' },
+  { file: 'CharacterIllustration_11.png', name: 'Regina — 瑞金娜', cat: '游戏人物' },
+  { file: 'CharacterIllustration_12.png', name: 'Lilith — 莉莉丝', cat: '游戏人物' },
+  { file: 'CharacterIllustration_13.png', name: 'Fiona — 菲奥娜', cat: '游戏人物' },
+  { file: 'CharacterIllustration_14.png', name: 'Juliana — 朱莉安娜', cat: '游戏人物' },
+  { file: 'CharacterIllustration_15.png', name: 'Alessandra — 艾莉森诺拉', cat: '游戏人物' },
+  { file: 'CharacterIllustration_16.png', name: 'Alejandra — 艾莉森达', cat: '游戏人物' },
+  { file: 'CharacterIllustration_17.png', name: 'Samantha — 萨曼莎', cat: '游戏人物' },
+  { file: 'CharacterIllustration_18.png', name: 'Cecilia — 茜茜莉亚', cat: '游戏人物' },
+  { file: 'CharacterIllustration_19.png', name: 'Nora — 诺拉', cat: '游戏人物' },
+  { file: 'CharacterIllustration_20.png', name: 'Zero — 零', cat: '游戏人物' },
+  { file: 'CharacterIllustration_21.png', name: 'SeaTide — 海潮', cat: '游戏人物' },
+  { file: 'CharacterIllustration_22.png', name: 'LittleBear — 小熊', cat: '游戏人物' },
+  { file: 'CharacterIllustration_23.png', name: 'WarriorMaiden — 战姬', cat: '游戏人物' },
+  { file: 'CharacterIllustration_24.png', name: 'Violet — 紫罗兰', cat: '游戏人物' },
+  { file: 'CharacterIllustration_25.png', name: 'Flame — 火焰', cat: '游戏人物' },
+  { file: 'CharacterIllustration_26.png', name: 'Gale — 疾风', cat: '游戏人物' },
+  { file: 'CharacterIllustration_27.png', name: 'OrangeLight — 橙光', cat: '游戏人物' },
+  { file: 'CharacterIllustration_28.png', name: 'Tianji — 天玑', cat: '游戏人物' },
+  { file: 'CharacterIllustration_29.png', name: 'Spring — 春', cat: '游戏人物' },
+  // === 游戏飞船 ===
+  { file: '001.webp', name: 'Screenshot 001', cat: '游戏飞船' },
+  { file: '002.webp', name: 'Screenshot 002', cat: '游戏飞船' },
+  { file: '003.webp', name: 'Screenshot 003', cat: '游戏飞船' },
+  { file: '004.webp', name: 'Screenshot 004', cat: '游戏飞船' },
+  { file: '005.webp', name: 'Screenshot 005', cat: '游戏飞船' },
+  { file: '006.webp', name: 'Screenshot 006', cat: '游戏飞船' },
+  { file: '007.webp', name: 'Screenshot 007', cat: '游戏飞船' },
+  { file: '008.webp', name: 'Screenshot 008', cat: '游戏飞船' },
+  { file: '009.webp', name: 'Screenshot 009', cat: '游戏飞船' },
+  { file: '010.webp', name: 'Screenshot 010', cat: '游戏飞船' },
+  { file: '011.webp', name: 'Screenshot 011', cat: '游戏飞船' },
+  { file: '012.webp', name: 'Screenshot 012', cat: '游戏飞船' },
+  { file: '013.webp', name: 'Screenshot 013', cat: '游戏飞船' },
+  { file: '014.webp', name: 'Screenshot 014', cat: '游戏飞船' },
+  { file: '015.webp', name: 'Screenshot 015', cat: '游戏飞船' },
+  { file: '016.webp', name: 'Screenshot 016', cat: '游戏飞船' },
+  { file: '017.webp', name: 'Screenshot 017', cat: '游戏飞船' },
+  { file: '018.webp', name: 'Screenshot 018', cat: '游戏飞船' },
+  { file: '019.webp', name: 'Screenshot 019', cat: '游戏飞船' },
+  { file: '020.webp', name: 'Screenshot 020', cat: '游戏飞船' },
+  { file: '021.webp', name: 'Screenshot 021', cat: '游戏飞船' },
+  { file: '022.webp', name: 'Screenshot 022', cat: '游戏飞船' },
+  { file: '023.webp', name: 'Screenshot 023', cat: '游戏飞船' },
+  { file: '024.webp', name: 'Screenshot 024', cat: '游戏飞船' },
+  { file: '025.webp', name: 'Screenshot 025', cat: '游戏飞船' },
+  { file: '026.webp', name: 'Screenshot 026', cat: '游戏飞船' },
+  { file: '027.webp', name: 'Screenshot 027', cat: '游戏飞船' },
+  { file: '028.webp', name: 'Screenshot 028', cat: '游戏飞船' },
+  { file: '029.webp', name: 'Screenshot 029', cat: '游戏飞船' },
+  { file: '030.webp', name: 'Screenshot 030', cat: '游戏飞船' },
+  { file: '031.webp', name: 'Screenshot 031', cat: '游戏飞船' },
+  { file: '032.webp', name: 'Screenshot 032', cat: '游戏飞船' },
+  { file: '033.webp', name: 'Screenshot 033', cat: '游戏飞船' },
+  { file: '034.webp', name: 'Screenshot 034', cat: '游戏飞船' },
+  { file: '035.webp', name: 'Screenshot 035', cat: '游戏飞船' },
+  { file: '036.webp', name: 'Screenshot 036', cat: '游戏飞船' },
+  { file: '037.webp', name: 'Screenshot 037', cat: '游戏飞船' },
+  { file: '038.webp', name: 'Screenshot 038', cat: '游戏飞船' },
+  { file: '039.webp', name: 'Screenshot 039', cat: '游戏飞船' },
+  { file: '040.webp', name: 'Screenshot 040', cat: '游戏飞船' },
+  { file: '041.webp', name: 'Screenshot 041', cat: '游戏飞船' },
+  { file: '042.webp', name: 'Screenshot 042', cat: '游戏飞船' },
+  { file: '043.webp', name: 'Screenshot 043', cat: '游戏飞船' },
+  { file: '044.webp', name: 'Screenshot 044', cat: '游戏飞船' },
+  { file: '045.webp', name: 'Screenshot 045', cat: '游戏飞船' },
+  { file: '046.webp', name: 'Screenshot 046', cat: '游戏飞船' },
+  { file: '047.webp', name: 'Screenshot 047', cat: '游戏飞船' },
+  { file: '048.webp', name: 'Screenshot 048', cat: '游戏飞船' },
+  { file: '049.webp', name: 'Screenshot 049', cat: '游戏飞船' },
+  { file: '050.webp', name: 'Screenshot 050', cat: '游戏飞船' },
+  { file: '051.webp', name: 'Screenshot 051', cat: '游戏飞船' },
+  { file: '052.webp', name: 'Screenshot 052', cat: '游戏飞船' },
+  { file: '053.webp', name: 'Screenshot 053', cat: '游戏飞船' },
+  { file: '054.webp', name: 'Screenshot 054', cat: '游戏飞船' },
+  { file: '055.webp', name: 'Screenshot 055', cat: '游戏飞船' },
+  { file: '056.webp', name: 'Screenshot 056', cat: '游戏飞船' },
+  { file: '057.webp', name: 'Screenshot 057', cat: '游戏飞船' },
+  { file: '058.webp', name: 'Screenshot 058', cat: '游戏飞船' },
+  { file: '059.webp', name: 'Screenshot 059', cat: '游戏飞船' },
+  { file: '060.webp', name: 'Screenshot 060', cat: '游戏飞船' },
+  { file: '101.webp', name: 'Screenshot 101', cat: '游戏飞船' },
+  { file: '102.webp', name: 'Screenshot 102', cat: '游戏飞船' },
+  { file: '103.webp', name: 'Screenshot 103', cat: '游戏飞船' },
+  { file: '104.webp', name: 'Screenshot 104', cat: '游戏飞船' },
+  { file: '105.webp', name: 'Screenshot 105', cat: '游戏飞船' },
+  { file: '106.webp', name: 'Screenshot 106', cat: '游戏飞船' },
+  { file: '107.webp', name: 'Screenshot 107', cat: '游戏飞船' },
+  { file: '108.webp', name: 'Screenshot 108', cat: '游戏飞船' },
+  { file: '109.webp', name: 'Screenshot 109', cat: '游戏飞船' },
+  { file: '110.webp', name: 'Screenshot 110', cat: '游戏飞船' },
 ];
 
 const galleryGrid = document.getElementById('galleryGrid');
@@ -1639,7 +1653,15 @@ let currentIndex = 0;
 
 function renderGallery() {
   galleryGrid.innerHTML = '';
+  let lastCat = '';
   galleryData.forEach((item, i) => {
+    if (item.cat !== lastCat) {
+      lastCat = item.cat;
+      const header = document.createElement('div');
+      header.className = 'gallery-category';
+      header.textContent = lastCat;
+      galleryGrid.appendChild(header);
+    }
     const tile = document.createElement('div');
     tile.className = 'gallery-tile';
     tile.addEventListener('click', () => openLightbox(i));
@@ -1654,6 +1676,7 @@ function renderGallery() {
     tile.appendChild(label);
     galleryGrid.appendChild(tile);
   });
+  observeGalleryTiles();
 }
 
 function openLightbox(idx) {
@@ -1719,7 +1742,6 @@ function observeGalleryTiles() {
 }
 
 renderGallery();
-observeGalleryTiles();
 </script>
 </body>
 </html>
