@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="pageTitle">NEURAL CONDUIT // Personal Terminal</title>
+<meta name="description" data-i18n="metaDescription" content="Zhang Hong — Indie Game Developer & Freelancer. Crafting interactive worlds from Chengdu. Currently shipping Automatic Battle: Galaxy General on Steam.">
+<meta name="keywords" content="Zhang Hong, indie game developer, game dev, Unity, C#, VB6, Steam, Chengdu, 银河将军, 自动战斗">
+<meta name="author" content="Zhang Hong">
+<meta name="theme-color" content="#0d2837">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Zhang Hong — Indie Game Developer">
+<meta property="og:description" content="Indie game developer & freelancer from Chengdu. Currently shipping on Steam.">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="NEURAL CONDUIT">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Zhang Hong — Indie Game Developer">
+<meta name="twitter:description" content="Indie game developer & freelancer from Chengdu. Currently shipping on Steam.">
+
+<!-- Favicon -->
+<link rel="icon" type="image/png" href="favicon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Noto+Sans+SC:wght@300;400;500;700&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #dde4ec;
+  --bg-2: #cfd6df;
+  --void: #0d2837;
+  --panel: rgba(15, 50, 65, 0.88);
+  --panel-light: rgba(20, 60, 80, 0.7);
+  --panel-border: rgba(0, 212, 255, 0.5);
+  --panel-border-soft: rgba(0, 212, 255, 0.25);
+  --cyan: #00d4ff;
+  --cyan-dim: rgba(0, 212, 255, 0.4);
+  --orange: #ff7a00;
+  --orange-dim: rgba(255, 122, 0, 0.5);
+  --text-dark: #1a2733;
+  --text-dim: #6b7a8a;
+  --text-light: #e8f4ff;
+  --text-light-dim: rgba(232, 244, 255, 0.65);
+  --glow-cyan: 0 0 18px rgba(0, 212, 255, 0.5), 0 0 35px rgba(0, 212, 255, 0.2);
+  --glow-orange: 0 0 18px rgba(255, 122, 0, 0.45), 0 0 30px rgba(255, 122, 0, 0.18);
+  --font-display: 'Rajdhani', 'Noto Sans SC', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-cjk: 'Noto Sans SC', 'Rajdhani', sans-serif;
+  --font-future: 'Orbitron', 'Rajdhani', sans-serif;
+}
+
+html { scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: var(--cyan-dim) var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--text-dark);
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.6;
+  overflow-x: hidden;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Light dot grid background — matches reference image texture */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(0, 100, 140, 0.18) 1px, transparent 0);
+  background-size: 22px 22px;
+  opacity: 0.7;
+}
+/* Subtle radial highlight in center */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, rgba(255,255,255,0.4) 0%, transparent 60%),
+    radial-gradient(ellipse at top, rgba(0, 180, 255, 0.08) 0%, transparent 50%);
+}
+
+/* ===== BACKGROUND CANVAS — keep for subtle particles ===== */
+#starfield {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none; opacity: 0.4;
+}
+
+/* ===== SCANLINES OVERLAY (lighter) ===== */
+.scanlines {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(0, 0, 0, 0.015) 3px,
+    rgba(0, 0, 0, 0.015) 5px
+  );
+  z-index: 1; pointer-events: none;
+}
+
+/* ===== CONTENT WRAPPER ===== */
+.wrapper {
+  position: relative; z-index: 2;
+  max-width: 1080px; margin: 0 auto; padding: 0 2rem;
+}
+
+/* ===== HEXAGONAL/OCTAGONAL PANEL FRAME — the signature look ===== */
+.hud-panel {
+  position: relative;
+  background: var(--panel);
+  border: 1.5px solid var(--panel-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 0 0 1px rgba(0, 212, 255, 0.15),
+    0 0 25px rgba(0, 212, 255, 0.15),
+    inset 0 0 30px rgba(0, 180, 255, 0.06);
+  /* Cut corners via clip-path */
+  clip-path: polygon(
+    20px 0,
+    calc(100% - 20px) 0,
+    100% 20px,
+    100% calc(100% - 20px),
+    calc(100% - 20px) 100%,
+    20px 100%,
+    0 calc(100% - 20px),
+    0 20px
+  );
+  padding: 1.5rem;
+  color: var(--text-light);
+}
+/* HUD corner brackets on hover (extra detail) */
+.hud-panel::before,
+.hud-panel::after {
+  content: ''; position: absolute; width: 12px; height: 12px;
+  border-color: var(--orange); border-style: solid;
+  opacity: 0.7;
+}
+.hud-panel::before { top: 4px; left: 4px; border-width: 2px 0 0 2px; }
+.hud-panel::after { bottom: 4px; right: 4px; border-width: 0 2px 2px 0; }
+
+/* ===== NAVIGATION ===== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 1.25rem 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(180deg, rgba(221, 228, 236, 0.95) 60%, transparent);
+  backdrop-filter: blur(14px);
+}
+.nav-left { display: flex; align-items: center; gap: 2rem; }
+.nav-brand {
+  font-family: var(--font-mono);
+  font-size: 0.85rem; color: var(--void);
+  text-transform: uppercase; letter-spacing: 0.25em;
+  position: relative; font-weight: 600;
+  padding: 0.4rem 0.9rem;
+  background: var(--panel);
+  border: 1.5px solid var(--panel-border);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  color: var(--cyan);
+}
+.nav-brand::before { content: '▸ '; color: var(--cyan); animation: blink 1.5s steps(1) infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a {
+  color: var(--text-dark); text-decoration: none;
+  font-size: 0.9rem; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  transition: color 0.3s, text-shadow 0.3s;
+  position: relative;
+  font-family: var(--font-display);
+}
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--void);
+  text-shadow: 0 0 12px rgba(0, 180, 255, 0.4);
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0;
+  width: 0; height: 2px;
+  background: var(--cyan); transition: width 0.3s;
+  box-shadow: 0 0 8px var(--cyan);
+}
+.nav-links a:hover::after,
+.nav-links a.active::after { width: 100%; }
+
+/* ===== LANGUAGE SWITCHER ===== */
+.lang-switcher { position: relative; font-family: var(--font-mono); }
+.lang-btn {
+  display: flex; align-items: center; gap: 0.4rem;
+  background: var(--panel);
+  border: 1.5px solid var(--panel-border);
+  color: var(--cyan);
+  padding: 0.5rem 0.85rem;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  transition: all 0.3s;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.lang-btn:hover { box-shadow: var(--glow-cyan); }
+.lang-btn .globe-icon { font-size: 1rem; }
+.lang-btn .arrow { font-size: 0.6rem; transition: transform 0.3s; display: inline-block; }
+.lang-switcher.open .lang-btn .arrow { transform: rotate(180deg); }
+
+.lang-dropdown {
+  position: absolute; top: 100%; right: 0; margin-top: 0.5rem;
+  background: rgba(13, 40, 55, 0.98);
+  border: 1.5px solid var(--panel-border);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  overflow: hidden;
+  opacity: 0; visibility: hidden;
+  transform: translateY(-8px);
+  transition: all 0.25s ease;
+  min-width: 150px;
+  backdrop-filter: blur(14px);
+  box-shadow: var(--glow-cyan);
+}
+.lang-switcher.open .lang-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+.lang-option {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+  font-size: 0.8rem; color: var(--text-light-dim);
+  transition: all 0.2s;
+  border-left: 2px solid transparent;
+  font-family: var(--font-cjk);
+}
+.lang-option:hover {
+  background: rgba(0, 212, 255, 0.12);
+  color: var(--cyan);
+  border-left-color: var(--cyan);
+}
+.lang-option.active {
+  color: var(--cyan);
+  background: rgba(0, 212, 255, 0.08);
+  border-left-color: var(--orange);
+}
+.lang-option .check { margin-left: auto; font-size: 0.7rem; opacity: 0; transition: opacity 0.2s; }
+.lang-option.active .check { opacity: 1; color: var(--orange); }
+
+/* ===== SECTIONS COMMON ===== */
+section {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 6rem 0; position: relative;
+  z-index: 2;
+}
+.section-label {
+  font-family: var(--font-mono); font-size: 0.75rem;
+  color: var(--text-dim); letter-spacing: 0.3em;
+  text-transform: uppercase; margin-bottom: 2rem;
+  display: flex; align-items: center; gap: 0.75rem;
+}
+.section-label span { color: var(--cyan); font-weight: 600; }
+.section-label::before { content: '//'; color: var(--orange); }
+
+/* ===== HERO ===== */
+.hero-content { max-width: 760px; }
+.hero-eyebrow {
+  font-family: var(--font-mono); font-size: 0.78rem;
+  color: var(--orange); letter-spacing: 0.3em;
+  margin-bottom: 1.25rem; text-transform: uppercase;
+  font-weight: 600;
+}
+.hero-title {
+  font-size: clamp(3rem, 8vw, 5.5rem); font-weight: 700;
+  line-height: 0.95; letter-spacing: -0.02em;
+  color: var(--void); margin-bottom: 0.5rem;
+  font-family: var(--font-display);
+}
+.hero-title .highlight {
+  background: linear-gradient(135deg, var(--cyan), #0099cc);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-subtitle {
+  font-family: var(--font-mono); font-size: 1rem;
+  color: var(--text-dim); margin-bottom: 2.5rem;
+  line-height: 1.7;
+}
+.hero-subtitle .cursor {
+  display: inline-block; width: 2px; height: 1em;
+  background: var(--cyan); margin-left: 2px;
+  vertical-align: text-bottom; animation: blink 1s steps(1) infinite;
+  box-shadow: 0 0 6px var(--cyan);
+}
+.hero-stats { display: flex; gap: 2.5rem; }
+.stat { text-align: left; }
+.stat-value {
+  font-family: var(--font-mono); font-size: 1.6rem;
+  color: var(--cyan); text-shadow: 0 0 12px var(--cyan-dim);
+  font-weight: 600;
+}
+.stat-label {
+  font-size: 0.7rem; color: var(--text-dim);
+  text-transform: uppercase; letter-spacing: 0.15em; margin-top: 0.25rem;
+}
+
+/* ===== HUD PANEL VARIANT — for terminal card and skill cards ===== */
+.terminal-card {
+  background: var(--panel);
+  border: 1.5px solid var(--panel-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 0 25px rgba(0, 212, 255, 0.2),
+    inset 0 0 30px rgba(0, 180, 255, 0.05);
+  clip-path: polygon(
+    18px 0,
+    calc(100% - 18px) 0,
+    100% 18px,
+    100% calc(100% - 18px),
+    calc(100% - 18px) 100%,
+    18px 100%,
+    0 calc(100% - 18px),
+    0 18px
+  );
+  padding: 2rem;
+  position: relative; overflow: hidden;
+  color: var(--text-light);
+}
+.terminal-card .card-header {
+  font-family: var(--font-mono); font-size: 0.72rem;
+  color: var(--cyan); text-transform: uppercase;
+  letter-spacing: 0.2em; margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 0.75rem;
+  font-weight: 600;
+}
+.terminal-card .card-header .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--orange); box-shadow: 0 0 8px var(--orange);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+/* ===== ABOUT ===== */
+.about-grid {
+  display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem;
+}
+.about-text { font-size: 1.05rem; line-height: 1.85; color: var(--text-dark); }
+.about-text p { margin-bottom: 1.25rem; }
+.about-text .highlight-text { color: var(--void); font-weight: 700; background: linear-gradient(transparent 60%, rgba(0, 212, 255, 0.3) 60%); }
+.about-text .amber-text { color: var(--orange); font-weight: 600; }
+.data-readout {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.85rem 1rem;
+  background: rgba(0, 212, 255, 0.08);
+  border: 1px solid rgba(0, 212, 255, 0.2);
+  border-left: 3px solid var(--cyan);
+  font-family: var(--font-mono); font-size: 0.78rem;
+  margin-bottom: 0.5rem;
+  color: var(--text-light);
+}
+.data-readout:last-child { margin-bottom: 0; }
+.data-readout .readout-key { color: var(--text-light-dim); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.1em; }
+.data-readout .readout-val { color: var(--cyan); font-weight: 600; }
+
+/* ===== SKILLS ===== */
+.skills-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+}
+.skill-card {
+  background: var(--panel);
+  border: 1.5px solid var(--panel-border);
+  backdrop-filter: blur(14px);
+  clip-path: polygon(
+    14px 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0 calc(100% - 14px),
+    0 14px
+  );
+  padding: 1.5rem;
+  transition: transform 0.3s, box-shadow 0.3s;
+  position: relative;
+  color: var(--text-light);
+  cursor: pointer;
+}
+.skill-card::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent 60%, rgba(255, 122, 0, 0.1));
+  opacity: 0; transition: opacity 0.3s;
+  pointer-events: none;
+  clip-path: inherit;
+}
+.skill-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--glow-cyan), inset 0 0 30px rgba(0, 180, 255, 0.08);
+}
+.skill-card:hover::after { opacity: 1; }
+.skill-icon { font-size: 1.75rem; margin-bottom: 1rem; }
+.skill-name {
+  font-size: 1.1rem; font-weight: 700; color: var(--text-light);
+  margin-bottom: 0.5rem;
+  font-family: var(--font-display);
+}
+.skill-desc {
+  font-size: 0.85rem; color: var(--text-light-dim); line-height: 1.6;
+}
+.skill-tags {
+  display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem;
+}
+.skill-tag {
+  font-family: var(--font-mono); font-size: 0.65rem;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid rgba(0, 212, 255, 0.3); border-radius: 0;
+  color: var(--cyan);
+  background: rgba(0, 212, 255, 0.06);
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+}
+
+/* ===== PROJECTS ===== */
+.projects-list { display: flex; flex-direction: column; gap: 1.25rem; }
+.archive-note {
+  font-family: var(--font-mono); font-size: 0.72rem;
+  color: var(--orange-dim); margin-bottom: 1.25rem;
+  text-align: center; letter-spacing: 0.05em;
+}
+.project-item {
+  display: grid; grid-template-columns: 140px 1fr auto;
+  align-items: center; gap: 1.5rem;
+  padding: 1.5rem;
+  background: var(--panel);
+  border: 1.5px solid var(--panel-border);
+  backdrop-filter: blur(14px);
+  clip-path: polygon(
+    14px 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0 calc(100% - 14px),
+    0 14px
+  );
+  transition: transform 0.3s, box-shadow 0.3s;
+  color: var(--text-light);
+}
+.project-item:hover {
+  transform: translateX(4px);
+  box-shadow: var(--glow-orange), inset 0 0 30px rgba(255, 122, 0, 0.06);
+  border-color: rgba(255, 122, 0, 0.5);
+}
+.project-date {
+  font-family: var(--font-mono); font-size: 0.72rem;
+  color: var(--orange); font-weight: 600;
+  letter-spacing: 0.1em;
+}
+.project-name {
+  font-size: 1.15rem; font-weight: 700; color: var(--text-light);
+  margin-bottom: 0.2rem;
+}
+.project-desc {
+  font-size: 0.85rem; color: var(--text-light-dim); line-height: 1.5;
+}
+.project-arrow {
+  font-family: var(--font-mono); font-size: 1.4rem;
+  color: var(--cyan); transition: transform 0.3s;
+}
+.project-item:hover .project-arrow { transform: translateX(6px); color: var(--orange); }
+
+/* ===== CONTACT ===== */
+.contact-inner { text-align: center; max-width: 600px; margin: 0 auto; }
+.contact-title {
+  font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700;
+  color: var(--void); margin-bottom: 1rem;
+}
+.contact-sub {
+  color: var(--text-dim); font-family: var(--font-mono); font-size: 0.85rem;
+  margin-bottom: 2.5rem;
+}
+.contact-links { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+.contact-link {
+  font-family: var(--font-mono); font-size: 0.78rem;
+  color: var(--text-light); text-decoration: none;
+  padding: 0.75rem 1.5rem;
+  background: var(--panel);
+  border: 1.5px solid var(--panel-border);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  transition: all 0.3s;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.contact-link:hover {
+  color: var(--cyan);
+  box-shadow: var(--glow-cyan);
+  background: rgba(0, 212, 255, 0.15);
+}
+.contact-footer {
+  margin-top: 3rem; font-family: var(--font-mono); font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+/* ===== GLITCH TEXT ===== */
+.glitch { position: relative; }
+.glitch:hover { animation: glitch-skew 0.4s ease-in-out; }
+@keyframes glitch-skew {
+  0% { transform: skew(0deg); }
+  20% { transform: skew(-2deg); }
+  40% { transform: skew(2deg); }
+  60% { transform: skew(-1deg); }
+  80% { transform: skew(1deg); }
+  100% { transform: skew(0deg); }
+}
+
+/* ===== FADE IN ===== */
+.fade-in {
+  opacity: 0; transform: translateY(30px);
+  animation: fadeUp 0.8s ease-out forwards;
+}
+.fade-in.d1 { animation-delay: 0.1s; }
+.fade-in.d2 { animation-delay: 0.3s; }
+.fade-in.d3 { animation-delay: 0.5s; }
+.fade-in.d4 { animation-delay: 0.7s; }
+@keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .about-grid { grid-template-columns: 1fr; }
+  .skills-grid { grid-template-columns: 1fr 1fr; }
+  .project-item { grid-template-columns: 1fr; }
+  .project-date { margin-bottom: -0.5rem; }
+  .project-arrow { display: none; }
+  .nav-left { gap: 1rem; }
+  .nav-links { gap: 1rem; }
+  .hero-stats { gap: 1.5rem; }
+  .wrapper { padding: 0 1.5rem; }
+  section { padding: 4rem 0; min-height: auto; }
+}
+
+@media (max-width: 480px) {
+  .nav-links a { font-size: 0.7rem; }
+  .skills-grid { grid-template-columns: 1fr; }
+  .hero-stats { flex-direction: column; gap: 0.75rem; }
+  .contact-links { flex-direction: column; align-items: center; }
+  .section-label { font-size: 0.65rem; }
+  nav { padding: 0.75rem 1rem; }
+  .nav-left { gap: 0.5rem; }
+  .lang-btn { padding: 0.4rem 0.6rem; font-size: 0.65rem; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+<div class="scanlines"></div>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-left">
+    <div class="nav-brand glitch">NCD//INIT</div>
+    <ul class="nav-links">
+      <li><a href="#home" class="active" data-i18n="navHome">Home</a></li>
+      <li><a href="#log" data-i18n="navLog">Log</a></li>
+      <li><a href="#systems" data-i18n="navSystems">Systems</a></li>
+      <li><a href="#transmissions" data-i18n="navXmit">Xmit</a></li>
+      <li><a href="#archive" data-i18n="navArchive">Archive</a></li>
+      <li><a href="#uplink" data-i18n="navUplink">Uplink</a></li>
+    </ul>
+  </div>
+  <div class="lang-switcher" id="langSwitcher">
+    <button class="lang-btn" id="langBtn">
+      <span class="globe-icon">🌐</span>
+      <span id="langLabel">EN</span>
+      <span class="arrow">▾</span>
+    </button>
+    <div class="lang-dropdown" id="langDropdown">
+      <div class="lang-option" data-lang="en"><span>English</span><span class="check">✓</span></div>
+      <div class="lang-option" data-lang="zh-CN"><span>中文</span><span class="check">✓</span></div>
+      <div class="lang-option" data-lang="ja"><span>日本語</span><span class="check">✓</span></div>
+      <div class="lang-option" data-lang="ko"><span>한국어</span><span class="check">✓</span></div>
+      <div class="lang-option" data-lang="ru"><span>Русский</span><span class="check">✓</span></div>
+      <div class="lang-option" data-lang="de"><span>Deutsch</span><span class="check">✓</span></div>
+      <div class="lang-option" data-lang="es"><span>Español</span><span class="check">✓</span></div>
+      <div class="lang-option" data-lang="it"><span>Italiano</span><span class="check">✓</span></div>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <section id="home">
+    <div class="wrapper">
+      <div class="hero-content">
+        <p class="hero-eyebrow fade-in d1" data-i18n="heroEyebrow">▸ Neural Conduit v3.7 — Node Active</p>
+        <h1 class="hero-title fade-in d2">
+          张宏<span class="highlight">.</span>
+        </h1>
+        <p class="hero-subtitle fade-in d3">
+          <span data-i18n="heroTagline">Building at the intersection of code, data, and the future.</span>
+          <br><span data-i18n="heroRole">Software Engineer · Systems Thinker · Eternal Learner</span><span class="cursor"></span>
+        </p>
+        <div class="hero-stats fade-in d4">
+          <div class="stat">
+            <div class="stat-value">20+</div>
+            <div class="stat-label" data-i18n="statYears">Years Coding</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">✦</div>
+            <div class="stat-label" data-i18n="statActive">Active on Steam</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT / LOG -->
+  <section id="log">
+    <div class="wrapper">
+      <p class="section-label"><span data-i18n="sectionLog">Mission Log</span> — <span data-i18n="sectionLogSector">Sector 001</span></p>
+      <div class="about-grid">
+        <div class="about-text">
+          <p><span class="highlight-text" data-i18n="helloWorld">Hello, World.</span> <span data-i18n="aboutP1b">I'm Zhang Hong — a software engineer navigating the vast data-streams of modern technology. My mission: translate complex ideas into elegant, efficient systems.</span></p>
+          <p data-i18n="aboutP2b">From <span class="amber-text">backend infrastructure</span> to <span class="amber-text">AI-powered applications</span>, I've spent years building software that actually matters — the kind that runs silently in production, handling millions of requests without complaint.</p>
+          <p data-i18n="aboutP3b">When I'm not behind a terminal, you'll find me exploring new paradigms, contributing to open-source, or thinking about the next frontier.</p>
+        </div>
+        <div class="about-visual">
+          <div class="terminal-card">
+            <div class="card-header"><span class="dot"></span> <span data-i18n="personnelData">Personnel Data</span></div>
+            <div class="data-readout">
+              <span class="readout-key" data-i18n="readoutDesignation">Designation</span>
+              <span class="readout-val" data-i18n="readoutDesignationVal">Sr. Engineer</span>
+            </div>
+            <div class="data-readout">
+              <span class="readout-key" data-i18n="readoutSector">Sector</span>
+              <span class="readout-val" data-i18n="readoutSectorVal">Shanghai, CN</span>
+            </div>
+            <div class="data-readout">
+              <span class="readout-key" data-i18n="readoutStack">Stack</span>
+              <span class="readout-val" data-i18n="readoutStackVal">Full-Stack</span>
+            </div>
+            <div class="data-readout">
+              <span class="readout-key" data-i18n="readoutFocus">Focus</span>
+              <span class="readout-val" data-i18n="readoutFocusVal">AI / Cloud / Web</span>
+            </div>
+            <div class="data-readout">
+              <span class="readout-key" data-i18n="readoutStatus">Status</span>
+              <span class="readout-val" style="color:var(--orange)">● <span data-i18n="readoutStatusVal">ONLINE</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS / SYSTEMS -->
+  <section id="systems">
+    <div class="wrapper">
+      <p class="section-label"><span data-i18n="sectionSystems">Systems</span> — <span data-i18n="sectionSystemsSub">Active Modules</span></p>
+      <div class="skills-grid">
+        <div class="skill-card">
+          <div class="skill-icon">🎮</div>
+          <div class="skill-name" data-i18n="skill1Name">Game Development</div>
+          <div class="skill-desc" data-i18n="skill1Desc">End-to-end indie game production — from design and mechanics to Steam shipping and live ops.</div>
+          <div class="skill-tags">
+            <span class="skill-tag">Unity</span>
+            <span class="skill-tag">C#</span>
+            <span class="skill-tag">VB6</span>
+            <span class="skill-tag">Steam</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon">📝</div>
+          <div class="skill-name" data-i18n="skill2Name">Game Design & Docs</div>
+          <div class="skill-desc" data-i18n="skill2Desc">Design documents, worldbuilding, mechanics balancing, and creative direction.</div>
+          <div class="skill-tags">
+            <span class="skill-tag">GDD</span>
+            <span class="skill-tag">Worldbuilding</span>
+            <span class="skill-tag">Balancing</span>
+            <span class="skill-tag">Narrative</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon">💻</div>
+          <div class="skill-name" data-i18n="skill3Name">Systems & Tools</div>
+          <div class="skill-desc" data-i18n="skill3Desc">Reusable class modules, utility toolkits, and cross-language systems programming.</div>
+          <div class="skill-tags">
+            <span class="skill-tag">VB6 Modules</span>
+            <span class="skill-tag">Tool Building</span>
+            <span class="skill-tag">Legacy</span>
+            <span class="skill-tag">OOP</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon">📊</div>
+          <div class="skill-name" data-i18n="skill4Name">Data & Statistics</div>
+          <div class="skill-desc" data-i18n="skill4Desc">Field experiment analysis, statistical computation, and programmatic data processing.</div>
+          <div class="skill-tags">
+            <span class="skill-tag">Statistics</span>
+            <span class="skill-tag">ANOVA</span>
+            <span class="skill-tag">Data Viz</span>
+            <span class="skill-tag">Excel/WPS</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon">✍️</div>
+          <div class="skill-name" data-i18n="skill5Name">Technical Writing</div>
+          <div class="skill-desc" data-i18n="skill5Desc">8 self-published books across game dev, programming, science, and philosophy.</div>
+          <div class="skill-tags">
+            <span class="skill-tag">8 Books</span>
+            <span class="skill-tag">Multi-domain</span>
+            <span class="skill-tag">Research</span>
+            <span class="skill-tag">Publishing</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon">🌱</div>
+          <div class="skill-name" data-i18n="skill6Name">Applied Sciences</div>
+          <div class="skill-desc" data-i18n="skill6Desc">Plant science background with practical agriculture and multidisciplinary research.</div>
+          <div class="skill-tags">
+            <span class="skill-tag">Agriculture</span>
+            <span class="skill-tag">Botany</span>
+            <span class="skill-tag">Ecology</span>
+            <span class="skill-tag">Research</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS / TRANSMISSIONS -->
+  <section id="transmissions">
+    <div class="wrapper">
+      <p class="section-label"><span data-i18n="sectionXmit">Transmissions</span> — <span data-i18n="sectionXmitSub">Recent Signals</span></p>
+      <div class="projects-list">
+        <a class="project-item" href="https://store.steampowered.com/app/3434150/_/" target="_blank" rel="noopener" style="text-decoration:none">
+          <div class="project-date">2026.08</div>
+          <div>
+            <div class="project-name" data-i18n="proj1Name">Automatic Battle: Galaxy General — STEAM Release</div>
+            <div class="project-desc" data-i18n="proj1Desc">A standalone sci-fi auto-battler. Solo-developed from design to Steam launch. Lead armies, command generals, conquer the galaxy.</div>
+          </div>
+          <div class="project-arrow">→</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHIVE / LIBRARY -->
+  <section id="archive">
+    <div class="wrapper">
+      <p class="section-label"><span data-i18n="sectionArchive">Archive</span> — <span data-i18n="sectionArchiveSub">Personal Writings</span></p>
+      <p class="archive-note" data-i18n="archiveNote">Informal publications. Not peer-reviewed — may contain errors or omissions.</p>
+      <div class="projects-list">
+        <a class="project-item" href="books/田间统计正文.pdf" download style="text-decoration:none">
+          <div class="project-date">2020.06</div>
+          <div>
+            <div class="project-name" data-i18n="book1Name">田间统计分析的 Visual Basic 6.0 程序</div>
+            <div class="project-desc" data-i18n="book1Desc">基于明道绪《田间试验与统计分析》第三版，用 VB6 实现书中全部统计方法的程序化计算。925 页。</div>
+          </div>
+          <div class="project-arrow">↓</div>
+        </a>
+        <a class="project-item" href="books/游戏评论集2022-8-24.pdf" download style="text-decoration:none">
+          <div class="project-date">2022.08</div>
+          <div>
+            <div class="project-name" data-i18n="book2Name">电脑游戏杂谈</div>
+            <div class="project-desc" data-i18n="book2Desc">为 17173 撰写的游戏评论与话题合集。涵盖中国游戏业现状、经典单机、网游、手游等。157 页。</div>
+          </div>
+          <div class="project-arrow">↓</div>
+        </a>
+        <a class="project-item" href="books/正文.pdf" download style="text-decoration:none">
+          <div class="project-date">2022.09</div>
+          <div>
+            <div class="project-name" data-i18n="book3Name">VB6.0 实用类模块和模块汇总</div>
+            <div class="project-desc" data-i18n="book3Desc">十年积累的 VB6 通用类模块与模块合集。涵盖数组、字符串、数学、文件等常用工具。543 页。</div>
+          </div>
+          <div class="project-arrow">↓</div>
+        </a>
+        <a class="project-item" href="books/科学科幻短文集2022-7-16（去底纹）.pdf" download style="text-decoration:none">
+          <div class="project-date">2022.07</div>
+          <div>
+            <div class="project-name" data-i18n="book4Name">科学科幻</div>
+            <div class="project-desc" data-i18n="book4Desc">科普短文与科幻短文合集。涉及未来食品、环境、科技、太空等多个前沿话题。169 页。</div>
+          </div>
+          <div class="project-arrow">↓</div>
+        </a>
+        <a class="project-item" href="books/道德经以久远为本2024-12-26.pdf" download style="text-decoration:none">
+          <div class="project-date">2024.12</div>
+          <div>
+            <div class="project-name" data-i18n="book5Name">老子的道德经</div>
+            <div class="project-desc" data-i18n="book5Desc">结合楚简、帛书、傅奕等多版本对照，以科学知识解读《道德经》的个人注解。129 页。</div>
+          </div>
+          <div class="project-arrow">↓</div>
+        </a>
+        <a class="project-item" href="books/策划案正文.pdf" download style="text-decoration:none">
+          <div class="project-date">2021.05</div>
+          <div>
+            <div class="project-name" data-i18n="book6Name">《银河开拓者》策划案</div>
+            <div class="project-desc" data-i18n="book6Desc">完整的单机科幻游戏策划文档。涵盖创意说明、背景故事、角色、城市建筑、科技树等全要素。315 页。</div>
+          </div>
+          <div class="project-arrow">↓</div>
+        </a>
+        <a class="project-item" href="books/C#学习笔记2022-11-4.pdf" download style="text-decoration:none">
+          <div class="project-date">2022.11</div>
+          <div>
+            <div class="project-name" data-i18n="book7Name">C# 学习笔记</div>
+            <div class="project-desc" data-i18n="book7Desc">从变量、数据类型到类、继承、多态的 C# 编程学习笔记。与 Unity 开发直接相关。95 页。</div>
+          </div>
+          <div class="project-arrow">↓</div>
+        </a>
+        <a class="project-item" href="books/盆栽草莓资料.pdf" download style="text-decoration:none">
+          <div class="project-date">—</div>
+          <div>
+            <div class="project-name" data-i18n="book8Name">盆栽草莓资料</div>
+            <div class="project-desc" data-i18n="book8Desc">品种选择、栽培管理、病虫害防治等盆栽草莓全流程资料汇编。98 页。</div>
+          </div>
+          <div class="project-arrow">↓</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT / UPLINK -->
+  <section id="uplink">
+    <div class="wrapper">
+      <div class="contact-inner">
+        <p class="section-label" style="justify-content:center"><span data-i18n="sectionUplink">Uplink</span> — <span data-i18n="sectionUplinkSub">Open Channel</span></p>
+        <h2 class="contact-title" data-i18n="contactTitle">Establish Connection</h2>
+        <p class="contact-sub" data-i18n="contactSub">Signal accepted. Awaiting transmission.</p>
+        <div class="contact-links">
+          <a class="contact-link" href="mailto:65485390@qq.com">▸ <span data-i18n="contactEmail">EMAIL</span></a>
+          <a class="contact-link" href="https://blog.csdn.net/weixin_42429467" target="_blank" rel="noopener">▸ <span data-i18n="contactCsdn">CSDN</span></a>
+        </div>
+        <p class="contact-footer" data-i18n="contactFooter">
+          NEURAL CONDUIT v3.7 · Node [001] · Uplink Active · © 2026
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ===== I18N DATA =====
+const i18n = {
+  'en': {
+    pageTitle: 'NEURAL CONDUIT // Personal Terminal',
+    navHome: 'Home', navLog: 'Log', navSystems: 'Systems', navXmit: 'Xmit', navArchive: 'Archive', navUplink: 'Uplink',
+    heroEyebrow: '▸ Neural Conduit v3.7 — Indie Dev Active',
+    heroTagline: 'Crafting interactive worlds from Chengdu, one line at a time.',
+    heroRole: 'Indie Game Developer · Freelancer · 20 Years of Code',
+    statYears: 'Years Coding', statActive: 'Active on Steam',
+    sectionLog: 'Mission Log', sectionLogSector: 'Sector 028',
+    helloWorld: 'Hello, World.',
+    aboutP1b: "I'm Zhang Hong — an indie game developer and freelancer based in Chengdu, with 20 years of coding experience. Once a plant science student, now a full-time builder of interactive worlds.",
+    aboutP2b: "From tools and pipelines to gameplay systems and shaders, I work across the entire indie game stack — design, code, ship, repeat. Each project is a chance to turn ideas into something players can actually touch.",
+    aboutP3b: "When I'm not in front of a screen, you'll find me sketching game mechanics, prototyping side projects, or thinking about the next world to build.",
+    personnelData: 'Personnel Data',
+    readoutDesignation: 'Designation', readoutDesignationVal: 'Indie Game Dev',
+    readoutSector: 'Sector', readoutSectorVal: 'Chengdu, CN',
+    readoutStack: 'Stack', readoutStackVal: 'Game Dev',
+    readoutFocus: 'Focus', readoutFocusVal: 'Indie Games',
+    readoutStatus: 'Status', readoutStatusVal: 'ONLINE',
+    sectionSystems: 'Systems', sectionSystemsSub: 'Active Modules',
+    skill1Name: 'Game Development', skill1Desc: 'End-to-end indie game production — from design and mechanics to Steam shipping and live ops.',
+    skill2Name: 'Game Design & Docs', skill2Desc: 'Design documents, worldbuilding, mechanics balancing, and creative direction.',
+    skill3Name: 'Systems & Tools', skill3Desc: 'Reusable class modules, utility toolkits, and cross-language systems programming.',
+    skill4Name: 'Data & Statistics', skill4Desc: 'Field experiment analysis, statistical computation, and programmatic data processing.',
+    skill5Name: 'Technical Writing', skill5Desc: '8 self-published books across game dev, programming, science, and philosophy.',
+    skill6Name: 'Applied Sciences', skill6Desc: 'Plant science background with practical agriculture and multidisciplinary research.',
+    sectionXmit: 'Transmissions', sectionXmitSub: 'Recent Signals',
+    proj1Name: 'Automatic Battle: Galaxy General — STEAM Release', proj1Desc: 'A standalone sci-fi auto-battler. Solo-developed from design to Steam launch. Lead armies, command generals, conquer the galaxy.',
+    sectionArchive: 'Archive', sectionArchiveSub: 'Personal Writings',
+    archiveNote: 'Informal publications. Not peer-reviewed — may contain errors or omissions.',
+    book1Name: 'Field Statistics with Visual Basic 6.0',
+    book1Desc: 'VB6 implementation of statistical methods from "Field Experiment & Statistical Analysis" by Ming Daoxu. 925 pages.',
+    book2Name: 'Computer Game Commentary',
+    book2Desc: 'Game reviews and discussions originally written for 17173.com. Covers classics, MMOs, mobile games. 157 pages.',
+    book3Name: 'VB6.0 Utility Classes & Modules',
+    book3Desc: 'A decade-long collection of reusable VB6 utility classes and modules — arrays, strings, math, files. 543 pages.',
+    book4Name: 'Science & Sci-Fi',
+    book4Desc: 'A collection of popular science and sci-fi short stories covering food, environment, tech, and space. 169 pages.',
+    book5Name: 'Laozi\'s Tao Te Ching',
+    book5Desc: 'A personal commentary on the Tao Te Ching referencing Chu bamboo slips, silk manuscripts, and multiple editions. 129 pages.',
+    book6Name: 'Galaxy Pioneer — Game Design Document',
+    book6Desc: 'A complete sci-fi game design document. Includes creative brief, backstory, characters, city systems, tech tree. 315 pages.',
+    book7Name: 'C# Study Notes',
+    book7Desc: 'C# programming notes covering variables, data types, classes, inheritance, and polymorphism. Directly used for Unity. 95 pages.',
+    book8Name: 'Potted Strawberry Guide',
+    book8Desc: 'A comprehensive guide to potted strawberry cultivation — varieties, management, pest control, and care. 98 pages.',
+    sectionUplink: 'Uplink', sectionUplinkSub: 'Open Channel',
+    contactTitle: 'Establish Connection', contactSub: 'Signal accepted. Awaiting transmission.',
+    contactEmail: 'EMAIL', contactCsdn: 'CSDN',
+    contactFooter: 'NEURAL CONDUIT v3.7 · Node [001] · Uplink Active · © 2026'
+  },
+  'zh-CN': {
+    pageTitle: '神经导管 // 个人终端',
+    navHome: '首页', navLog: '日志', navSystems: '系统', navXmit: '信号', navArchive: '文库', navUplink: '连接',
+    heroEyebrow: '▸ Neural Conduit v3.7 — 独立开发者 活跃',
+    heroTagline: '在成都，一行一行构建可交互的世界。',
+    heroRole: '独立游戏开发者 · 自由职业者 · 编程 20 年',
+    statYears: '编程年数', statActive: 'Steam 在售',
+    sectionLog: '任务日志', sectionLogSector: '028扇区',
+    helloWorld: '你好，世界。',
+    aboutP1b: '我是张宏——一名常驻成都的独立游戏开发者、自由职业者，已有 20 年编程经验。曾经学的是植物科学，如今全职打造可交互的世界。',
+    aboutP2b: '从工具与管线，到游戏系统与着色器，我一个人走完独立游戏开发的全链路——设计、写代码、上架、循环。每一次立项，都是把想法变成玩家能真正触碰的作品的机会。',
+    aboutP3b: '离开屏幕的时候，我在画游戏机制、做小型原型、或者琢磨下一个要构建的世界。',
+    personnelData: '人事数据',
+    readoutDesignation: '职级', readoutDesignationVal: '独立游戏开发者',
+    readoutSector: '扇区', readoutSectorVal: '中国·成都',
+    readoutStack: '技术栈', readoutStackVal: '游戏开发',
+    readoutFocus: '主攻方向', readoutFocusVal: '独立游戏',
+    readoutStatus: '状态', readoutStatusVal: '在线',
+    sectionSystems: '系统', sectionSystemsSub: '活跃模块',
+    skill1Name: '游戏开发', skill1Desc: '端到端的独立游戏制作——从设计、机制到 Steam 上架与持续运营。',
+    skill2Name: '游戏策划与文档', skill2Desc: '策划文档撰写、世界观构建、机制平衡和创意方向把控。',
+    skill3Name: '系统与工具开发', skill3Desc: '可复用类模块、工具集构建，跨语言的系统编程能力。',
+    skill4Name: '数据与统计分析', skill4Desc: '田间试验分析、统计计算自动化、程序化数据处理。',
+    skill5Name: '技术写作', skill5Desc: '覆盖游戏开发、编程、科学、哲学等多个领域的 8 本自著书籍。',
+    skill6Name: '应用科学', skill6Desc: '植物科学背景，具备实际农业操作和多学科交叉研究能力。',
+    sectionXmit: '信号传输', sectionXmitSub: '近期信号',
+    proj1Name: '《自动战斗：银河将军》 — STEAM 上架', proj1Desc: 'STEAM 平台单机科幻自动战斗游戏。从设计到发行全程独立完成。统率军队，指挥将军，征服银河。',
+    sectionArchive: '文库', sectionArchiveSub: '个人著作',
+    archiveNote: '非正式出版物，未经同行评审——可能存在错漏。',
+    book1Name: '田间统计分析的 Visual Basic 6.0 程序',
+    book1Desc: '基于明道绪《田间试验与统计分析》第三版，用 VB6 实现全部统计方法的程序化计算。925 页。',
+    book2Name: '电脑游戏杂谈',
+    book2Desc: '为 17173 撰写的游戏评论与话题合集。涵盖经典单机、网游、手游、游戏产业等多维度。157 页。',
+    book3Name: 'VB6.0 实用类模块和模块汇总',
+    book3Desc: '十年积累的 VB6 通用类模块与模块合集。涵盖数组、字符串、数学、文件等常用工具类。543 页。',
+    book4Name: '科学科幻',
+    book4Desc: '科普短文与科幻短文合集。涉及未来食品、环境、科技、太空等多学科前沿话题。169 页。',
+    book5Name: '老子的道德经',
+    book5Desc: '结合楚简、帛书、傅奕、王弼等多版本对照，以科学知识解读《道德经》的个人注解。129 页。',
+    book6Name: '《银河开拓者》策划案',
+    book6Desc: '完整的单机科幻游戏策划文档。涵盖创意说明、背景故事、角色、城市建筑、科技树等全要素。315 页。',
+    book7Name: 'C# 学习笔记',
+    book7Desc: '从变量、数据类型到类、继承、多态的 C# 编程学习笔记。与 Unity 开发直接相关。95 页。',
+    book8Name: '盆栽草莓资料',
+    book8Desc: '品种选择、栽培管理、病虫害防治等盆栽草莓全流程资料汇编。98 页。',
+    sectionUplink: '上行链路', sectionUplinkSub: '开放频道',
+    contactTitle: '建立连接', contactSub: '信号已接收，等待传输。',
+    contactEmail: '电子邮件', contactCsdn: 'CSDN',
+    contactFooter: 'NEURAL CONDUIT v3.7 · 节点 [001] · 上行链路活跃 · © 2026'
+  },
+  'ja': {
+    pageTitle: 'NEURAL CONDUIT // 個人ターミナル',
+    navHome: 'ホーム', navLog: 'ログ', navSystems: 'システム', navXmit: '送信', navArchive: '文庫', navUplink: '接続',
+    heroEyebrow: '▸ Neural Conduit v3.7 — インディーデベロッパー有効',
+    heroTagline: '成都から、一行ずつインタラクティブな世界を創造。',
+    heroRole: 'インディーゲーム開発者 · フリーランス · 20年のコード',
+    statYears: 'コーディング年数', statActive: 'Steam で活動中',
+    sectionLog: 'ミッションログ', sectionLogSector: 'セクター028',
+    helloWorld: 'Hello, World.',
+    aboutP1b: '私は張宏——成都を拠点とするインディーゲーム開発者兼フリーランスで、20年のコーディング経験を持ちます。元植物科学の学生、今はインタラクティブな世界を作ることにフルタイムで取り組んでいます。',
+    aboutP2b: 'ツールやパイプラインからゲームシステムやシェーダーまで、独立系ゲーム開発のフルスタックを一人でこなしています——設計、コード、出荷、繰り返し。プロジェクトごとに、アイデアをプレイヤーが実際に触れるものにするチャンスです。',
+    aboutP3b: 'スクリーンから離れているときは、ゲームのメカニクスをスケッチしたり、サイドプロジェクトを試作したり、次に作る世界について考えたりしています。',
+    personnelData: '人員データ',
+    readoutDesignation: '役職', readoutDesignationVal: 'インディーゲーム開発者',
+    readoutSector: 'セクター', readoutSectorVal: '中国・成都',
+    readoutStack: '技術スタック', readoutStackVal: 'ゲーム開発',
+    readoutFocus: '専門', readoutFocusVal: 'インディーゲーム',
+    readoutStatus: '状態', readoutStatusVal: 'オンライン',
+    sectionSystems: 'システム', sectionSystemsSub: 'アクティブモジュール',
+    skill1Name: 'ゲーム開発', skill1Desc: 'エンドツーエンドのインディーゲーム制作——設計とメカニズムからSteamリリース、運用まで。',
+    skill2Name: 'ゲーム企画・ドキュメント', skill2Desc: '企画書作成、世界観構築、メカニズムバランスとクリエイティブディレクション。',
+    skill3Name: 'システム・ツール開発', skill3Desc: '再利用可能なクラスモジュール、ユーティリティツールキット、クロスランゲージシステムプログラミング。',
+    skill4Name: 'データ・統計分析', skill4Desc: '圃場試験分析、統計計算自動化、プログラムによるデータ処理。',
+    skill5Name: 'テクニカルライティング', skill5Desc: 'ゲーム開発、プログラミング、科学、哲学など多分野にわたる8冊の自著。',
+    skill6Name: '応用科学', skill6Desc: '植物科学のバックグラウンドと実践的農業、学際的研究能力。',
+    sectionXmit: '送信', sectionXmitSub: '最近の信号',
+    proj1Name: 'Automatic Battle: Galaxy General — STEAMリリース', proj1Desc: 'スタンドアロンのSFオートバトラー。設計からSteamリリースまで一人で開発。軍を率い、将軍を指揮し、銀河を征服せよ。',
+    sectionArchive: '文庫', sectionArchiveSub: '個人著作',
+    archiveNote: '非公式出版物。査読なし——誤りや欠落の可能性があります。',
+    book1Name: 'Visual Basic 6.0による圃場統計解析',
+    book1Desc: '明道緒『圃場試験と統計解析』第3版に基づく、VB6による全統計手法のプログラム化。925頁。',
+    book2Name: 'コンピューターゲーム雑談',
+    book2Desc: '17173に寄稿したゲームレビューと討論のコレクション。名作、MMO、モバイルゲームを網羅。157頁。',
+    book3Name: 'VB6.0実用クラスモジュール集',
+    book3Desc: '10年にわたるVB6再利用可能クラス・モジュールの集大成——配列、文字列、数学、ファイル。543頁。',
+    book4Name: '科学・SF',
+    book4Desc: '科学解説とSF短編小説のコレクション。食品、環境、技術、宇宙などの先端トピックを扱う。169頁。',
+    book5Name: '老子の道徳経',
+    book5Desc: '楚簡、帛書、傅奕、王弼など多数の版本を比較し、科学知識で『道徳経』を解釈した個人注釈。129頁。',
+    book6Name: '『銀河開拓者』企画書',
+    book6Desc: '完全なSFゲーム企画文書。クリエイティブ概要、背景ストーリー、キャラクター、都市システム、技術ツリーを含む。315頁。',
+    book7Name: 'C# 学習ノート',
+    book7Desc: '変数、データ型からクラス、継承、ポリモーフィズムまでのC#プログラミング学習ノート。Unity開発に直結。95頁。',
+    book8Name: '鉢植えイチゴガイド',
+    book8Desc: '品種選び、栽培管理、病害虫防除まで鉢植えイチゴの全工程資料集。98頁。',
+    sectionUplink: 'アップリンク', sectionUplinkSub: 'オープンチャンネル',
+    contactTitle: '接続を確立', contactSub: '信号受信。送信を待機中。',
+    contactEmail: 'メール', contactCsdn: 'CSDN',
+    contactFooter: 'NEURAL CONDUIT v3.7 · ノード [001] · アップリンク有効 · © 2026'
+  },
+  'ko': {
+    pageTitle: 'NEURAL CONDUIT // 개인 터미널',
+    navHome: '홈', navLog: '로그', navSystems: '시스템', navXmit: '송신', navArchive: '문고', navUplink: '접속',
+    heroEyebrow: '▸ Neural Conduit v3.7 — 인디 개발자 활성',
+    heroTagline: '청두에서 한 줄씩 인터랙티브 세계를 만들어 갑니다.',
+    heroRole: '인디 게임 개발자 · 프리랜서 · 20년 코딩',
+    statYears: '코딩 경력', statActive: 'Steam 출시',
+    sectionLog: '미션 로그', sectionLogSector: '섹터 028',
+    helloWorld: 'Hello, World.',
+    aboutP1b: '저는 장홍——청두에 기반을 둔 인디 게임 개발자이자 프리랜서로, 20년의 코딩 경험을 가지고 있습니다. 한때 식물과학 학생이었던 저는 이제 인터랙티브 세계를 만드는 빌더로 풀타임 일하고 있습니다.',
+    aboutP2b: '도구와 파이프라인부터 게임 시스템과 셰이더까지, 인디 게임 개발의 전체 스택을 혼자 다룹니다 — 설계, 코드, 출시, 반복. 각 프로젝트는 아이디어를 플레이어가 실제로 만질 수 있는 것으로 바꿀 기회입니다.',
+    aboutP3b: '화면에서 벗어나 있을 때는, 게임 메커니즘을 스케치하거나, 사이드 프로젝트를 프로토타입하거나, 다음에 만들 세계에 대해 생각합니다.',
+    personnelData: '인사 데이터',
+    readoutDesignation: '직급', readoutDesignationVal: '인디 게임 개발자',
+    readoutSector: '섹터', readoutSectorVal: '중국·청두',
+    readoutStack: '기술 스택', readoutStackVal: '게임 개발',
+    readoutFocus: '전문 분야', readoutFocusVal: '인디 게임',
+    readoutStatus: '상태', readoutStatusVal: '온라인',
+    sectionSystems: '시스템', sectionSystemsSub: '활성 모듈',
+    skill1Name: '게임 개발', skill1Desc: '엔드투엔드 인디 게임 제작 — 설계와 메커니즘부터 Steam 출시와 운영까지.',
+    skill2Name: '게임 기획·문서', skill2Desc: '기획 문서 작성, 세계관 구축, 메커니즘 밸런스와 크리에이티브 디렉션.',
+    skill3Name: '시스템·도구 개발', skill3Desc: '재사용 가능한 클래스 모듈, 유틸리티 툴킷, 크로스 언어 시스템 프로그래밍.',
+    skill4Name: '데이터·통계 분석', skill4Desc: '포장 시험 분석, 통계 계산 자동화, 프로그래밍적 데이터 처리.',
+    skill5Name: '테크니컬 라이팅', skill5Desc: '게임 개발, 프로그래밍, 과학, 철학 등 여러 분야의 자작 도서 8권.',
+    skill6Name: '응용 과학', skill6Desc: '식물 과학 배경, 실용적 농업 및 학제 간 연구 능력.',
+    sectionXmit: '송신', sectionXmitSub: '최근 신호',
+    proj1Name: 'Automatic Battle: Galaxy General — STEAM 출시', proj1Desc: '스탠드얼론 SF 오토 배틀러. 설계부터 Steam 출시까지 1인 개발. 군대를 이끌고, 장수를 지휘하며, 은하를 정복하라.',
+    sectionArchive: '문고', sectionArchiveSub: '개인 저작',
+    archiveNote: '비공식 출판물. 동료 검토 없음 — 오류나 누락이 있을 수 있습니다.',
+    book1Name: 'Visual Basic 6.0을 이용한 포장 통계 분석',
+    book1Desc: '명도서의 《포장 시험과 통계 분석》 제3판을 기반으로 VB6로 구현한 전 통계 방법 프로그램화. 925쪽.',
+    book2Name: '컴퓨터 게임 잡담',
+    book2Desc: '17173에 기고한 게임 리뷰 및 토론 모음. 명작, MMO, 모바일 게임 전반을 다룸. 157쪽.',
+    book3Name: 'VB6.0 실용 클래스 모듈 모음',
+    book3Desc: '10년간의 VB6 재사용 가능 클래스 및 모듈 집대성 — 배열, 문자열, 수학, 파일. 543쪽.',
+    book4Name: '과학·SF',
+    book4Desc: '과학 해설과 SF 단편 모음. 식품, 환경, 기술, 우주 등 다양한 주제를 다룸. 169쪽.',
+    book5Name: '노자의 도덕경',
+    book5Desc: '초간, 백서, 부혁본, 왕필본 등 여러 판본을 비교하고 과학 지식으로 도덕경을 해석한 개인 해설. 129쪽.',
+    book6Name: '『은하 개척자』 기획서',
+    book6Desc: '완전한 SF 게임 기획 문서. 크리에이티브 개요, 배경 스토리, 캐릭터, 도시 시스템, 기술 트리 포함. 315쪽.',
+    book7Name: 'C# 학습 노트',
+    book7Desc: '변수, 데이터 타입부터 클래스, 상속, 다형성까지 C# 프로그래밍 학습 노트. Unity 개발과 직접 연계. 95쪽.',
+    book8Name: '화분 딸기 가이드',
+    book8Desc: '품종 선택, 재배 관리, 병충해 방제까지 화분 딸기 전 과정 자료집. 98쪽.',
+    sectionUplink: '업링크', sectionUplinkSub: '오픈 채널',
+    contactTitle: '연결 설정', contactSub: '신호 수신. 전송 대기 중.',
+    contactEmail: '이메일', contactCsdn: 'CSDN',
+    contactFooter: 'NEURAL CONDUIT v3.7 · 노드 [001] · 업링크 활성 · © 2026'
+  },
+  'ru': {
+    pageTitle: 'NEURAL CONDUIT // Персональный Терминал',
+    navHome: 'Главная', navLog: 'Журнал', navSystems: 'Системы', navXmit: 'Сигнал', navArchive: 'Архив', navUplink: 'Связь',
+    heroEyebrow: '▸ Neural Conduit v3.7 — Инди-разработчик Активен',
+    heroTagline: 'Создаю интерактивные миры из Чэнду, строка за строкой.',
+    heroRole: 'Инди-разработчик игр · Фрилансер · 20 лет в коде',
+    statYears: 'Лет в коде', statActive: 'Активен в Steam',
+    sectionLog: 'Журнал Миссий', sectionLogSector: 'Сектор 028',
+    helloWorld: 'Привет, Мир.',
+    aboutP1b: 'Я Чжан Хун — инди-разработчик игр и фрилансер из Чэнду с 20-летним опытом программирования. Когда-то студент-растениевод, теперь — создатель интерактивных миров на полной ставке.',
+    aboutP2b: 'От инструментов и пайплайнов до игровых систем и шейдеров — я работаю по всему стеку инди-разработки: дизайн, код, релиз, повтор. Каждый проект — это шанс превратить идеи во что-то, что игроки могут потрогать.',
+    aboutP3b: 'Когда я не перед экраном, я набросками прорабатываю игровые механики, прототипирую побочные проекты или думаю о следующем мире для постройки.',
+    personnelData: 'Личные Данные',
+    readoutDesignation: 'Должность', readoutDesignationVal: 'Инди-разработчик игр',
+    readoutSector: 'Сектор', readoutSectorVal: 'Чэнду, КНР',
+    readoutStack: 'Стек', readoutStackVal: 'Разработка игр',
+    readoutFocus: 'Фокус', readoutFocusVal: 'Инди-игры',
+    readoutStatus: 'Статус', readoutStatusVal: 'ОНЛАЙН',
+    sectionSystems: 'Системы', sectionSystemsSub: 'Активные Модули',
+    skill1Name: 'Разработка Игр', skill1Desc: 'Полный цикл производства инди-игр — от дизайна и механик до релиза в Steam и поддержки.',
+    skill2Name: 'Геймдизайн и Документация', skill2Desc: 'Дизайн-документы, построение миров, балансировка механик и творческое направление.',
+    skill3Name: 'Системы и Инструменты', skill3Desc: 'Переиспользуемые модули классов, инструментарий, межъязыковое системное программирование.',
+    skill4Name: 'Данные и Статистика', skill4Desc: 'Анализ полевых экспериментов, статистические вычисления, программная обработка данных.',
+    skill5Name: 'Техническое Писательство', skill5Desc: '8 собственных книг по разработке игр, программированию, науке и философии.',
+    skill6Name: 'Прикладные Науки', skill6Desc: 'Образование в области растениеводства, практическое сельское хозяйство и междисциплинарные исследования.',
+    sectionXmit: 'Передачи', sectionXmitSub: 'Последние Сигналы',
+    proj1Name: 'Automatic Battle: Galaxy General — Релиз в STEAM', proj1Desc: 'Автономная sci-fi авто-битва. Полностью инди-разработка — от дизайна до релиза в Steam. Командуй армиями, веди генералов, покоряй галактику.',
+    sectionArchive: 'Архив', sectionArchiveSub: 'Личные Труды',
+    archiveNote: 'Неофициальные публикации. Без рецензирования — могут содержать ошибки или пропуски.',
+    book1Name: 'Полевая Статистика на Visual Basic 6.0',
+    book1Desc: 'Программная реализация статистических методов из "Полевой эксперимент и анализ" Мин Даосю на VB6. 925 стр.',
+    book2Name: 'Обзоры Компьютерных Игр',
+    book2Desc: 'Рецензии и обсуждения игр, написанные для 17173. Охватывает классику, MMO, мобильные игры. 157 стр.',
+    book3Name: 'VB6.0 Практические Классы и Модули',
+    book3Desc: 'Коллекция переиспользуемых классов и модулей VB6 за 10 лет — массивы, строки, математика, файлы. 543 стр.',
+    book4Name: 'Наука и Фантастика',
+    book4Desc: 'Сборник научно-популярных и фантастических рассказов о пище, среде, технологиях и космосе. 169 стр.',
+    book5Name: 'Дао Дэ Цзин Лао-цзы',
+    book5Desc: 'Комментарий к Дао Дэ Цзин с сопоставлением бамбуковых, шёлковых и других изданий. 129 стр.',
+    book6Name: 'Пионер Галактики — Дизайн-документ',
+    book6Desc: 'Полный дизайн-документ sci-fi игры. Включает творческую концепцию, предысторию, персонажей, городские системы, древо технологий. 315 стр.',
+    book7Name: 'Заметки по Изучению C#',
+    book7Desc: 'Заметки по C# от переменных и типов данных до классов, наследования и полиморфизма. Используется в Unity. 95 стр.',
+    book8Name: 'Руководство по Горшечной Клубнике',
+    book8Desc: 'Полное руководство по выращиванию клубники в горшках — сорта, уход, борьба с вредителями. 98 стр.',
+    sectionUplink: 'Канал Связи', sectionUplinkSub: 'Открытый Канал',
+    contactTitle: 'Установить Связь', contactSub: 'Сигнал принят. Ожидание передачи.',
+    contactEmail: 'EMAIL', contactCsdn: 'CSDN',
+    contactFooter: 'NEURAL CONDUIT v3.7 · Узел [001] · Канал Активен · © 2026'
+  },
+  'de': {
+    pageTitle: 'NEURAL CONDUIT // Persönliches Terminal',
+    navHome: 'Start', navLog: 'Logbuch', navSystems: 'Systeme', navXmit: 'Signal', navArchive: 'Archiv', navUplink: 'Kontakt',
+    heroEyebrow: '▸ Neural Conduit v3.7 — Indie-Entwickler Aktiv',
+    heroTagline: 'Baue interaktive Welten aus Chengdu, Zeile für Zeile.',
+    heroRole: 'Indie-Spieleentwickler · Freelancer · 20 Jahre Code',
+    statYears: 'Jahre Coding', statActive: 'Aktiv auf Steam',
+    sectionLog: 'Einsatzlogbuch', sectionLogSector: 'Sektor 028',
+    helloWorld: 'Hallo, Welt.',
+    aboutP1b: 'Ich bin Zhang Hong — ein Indie-Spieleentwickler und Freelancer aus Chengdu mit 20 Jahren Programmiererfahrung. Ehemaliger Pflanzenwissenschaftsstudent, jetzt Vollzeit-Erbauer interaktiver Welten.',
+    aboutP2b: 'Von Tools und Pipelines bis hin zu Gameplay-Systemen und Shadern arbeite ich über den gesamten Indie-Game-Stack — Design, Code, Veröffentlichung, wiederholen. Jedes Projekt ist eine Chance, Ideen in etwas Greifbares zu verwandeln.',
+    aboutP3b: 'Wenn ich nicht vor dem Bildschirm sitze, skizziere ich Spielmechaniken, prototypisiere Nebenprojekte oder denke über die nächste zu bauende Welt nach.',
+    personnelData: 'Personaldaten',
+    readoutDesignation: 'Position', readoutDesignationVal: 'Indie-Spieleentwickler',
+    readoutSector: 'Sektor', readoutSectorVal: 'Chengdu, CN',
+    readoutStack: 'Tech-Stack', readoutStackVal: 'Spieleentwicklung',
+    readoutFocus: 'Fokus', readoutFocusVal: 'Indie-Spiele',
+    readoutStatus: 'Status', readoutStatusVal: 'ONLINE',
+    sectionSystems: 'Systeme', sectionSystemsSub: 'Aktive Module',
+    skill1Name: 'Spieleentwicklung', skill1Desc: 'End-to-End Indie-Spielproduktion — vom Design und Mechaniken bis zum Steam-Release und Live-Ops.',
+    skill2Name: 'Spieldesign & Dokumentation', skill2Desc: 'Design-Dokumente, Worldbuilding, Mechanik-Balancing und kreative Leitung.',
+    skill3Name: 'Systeme & Werkzeuge', skill3Desc: 'Wiederverwendbare Klassenmodule, Utility-Toolkits, sprachübergreifende Systemprogrammierung.',
+    skill4Name: 'Daten & Statistik', skill4Desc: 'Feldexperiment-Analyse, statistische Berechnungen, programmatische Datenverarbeitung.',
+    skill5Name: 'Technisches Schreiben', skill5Desc: '8 selbst veröffentlichte Bücher zu Spieleentwicklung, Programmierung, Wissenschaft und Philosophie.',
+    skill6Name: 'Angewandte Wissenschaften', skill6Desc: 'Pflanzenwissenschaftlicher Hintergrund mit praktischer Landwirtschaft und interdisziplinärer Forschung.',
+    sectionXmit: 'Übertragungen', sectionXmitSub: 'Letzte Signale',
+    proj1Name: 'Automatic Battle: Galaxy General — STEAM-Veröffentlichung', proj1Desc: 'Ein eigenständiger Sci-Fi-Auto-Battler. Komplett im Indie-Verfahren entwickelt — vom Design bis zum Steam-Release. Führe Armeen, kommandiere Generäle, erobern die Galaxie.',
+    sectionArchive: 'Archiv', sectionArchiveSub: 'Persönliche Schriften',
+    archiveNote: 'Informelle Veröffentlichungen. Kein Peer-Review — kann Fehler oder Auslassungen enthalten.',
+    book1Name: 'Feldstatistik mit Visual Basic 6.0',
+    book1Desc: 'VB6-Umsetzung der statistischen Methoden aus "Feldversuch & Statistische Analyse" von Ming Daoxu. 925 S.',
+    book2Name: 'Computerspiel-Kommentare',
+    book2Desc: 'Spielkritiken und Diskussionen, ursprünglich für 17173 verfasst. Klassiker, MMOs, Handyspiele. 157 S.',
+    book3Name: 'VB6.0 Nützliche Klassen & Module',
+    book3Desc: 'Eine über 10 Jahre gesammelte Sammlung wiederverwendbarer VB6-Klassen und -Module. 543 S.',
+    book4Name: 'Wissenschaft & Sci-Fi',
+    book4Desc: 'Populärwissenschaftliche und Sci-Fi-Kurzgeschichten über Ernährung, Umwelt, Technik, Weltraum. 169 S.',
+    book5Name: 'Laozi\'s Daodejing',
+    book5Desc: 'Persönlicher Kommentar zum Daodejing mit Vergleich von Bambus-, Seiden- und weiteren Editionen. 129 S.',
+    book6Name: 'Galaxie-Pionier — Spieldesign-Dokument',
+    book6Desc: 'Vollständiges Sci-Fi-Spieldesign-Dokument mit kreativem Konzept, Hintergrundgeschichte, Charakteren, Stadtsystemen, Technologiebaum. 315 S.',
+    book7Name: 'C# Lernnotizen',
+    book7Desc: 'C#-Programmiernotizen von Variablen und Datentypen bis zu Klassen, Vererbung und Polymorphie. Direkt für Unity. 95 S.',
+    book8Name: 'Topf-Erdbeeren Leitfaden',
+    book8Desc: 'Umfassender Leitfaden zum Erdbeeranbau im Topf — Sorten, Pflege, Schädlingsbekämpfung. 98 S.',
+    sectionUplink: 'Uplink', sectionUplinkSub: 'Offener Kanal',
+    contactTitle: 'Verbindung Herstellen', contactSub: 'Signal empfangen. Warte auf Übertragung.',
+    contactEmail: 'E-MAIL', contactCsdn: 'CSDN',
+    contactFooter: 'NEURAL CONDUIT v3.7 · Knoten [001] · Uplink Aktiv · © 2026'
+  },
+  'es': {
+    pageTitle: 'NEURAL CONDUIT // Terminal Personal',
+    navHome: 'Inicio', navLog: 'Registro', navSystems: 'Sistemas', navXmit: 'Señal', navArchive: 'Archivo', navUplink: 'Enlace',
+    heroEyebrow: '▸ Neural Conduit v3.7 — Indie Dev Activo',
+    heroTagline: 'Creando mundos interactivos desde Chengdu, línea a línea.',
+    heroRole: 'Desarrollador Indie de Juegos · Freelancer · 20 Años de Código',
+    statYears: 'Años Programando', statActive: 'Activo en Steam',
+    sectionLog: 'Registro de Misión', sectionLogSector: 'Sector 028',
+    helloWorld: 'Hola, Mundo.',
+    aboutP1b: 'Soy Zhang Hong — un desarrollador indie de juegos y freelancer desde Chengdu, con 20 años de experiencia programando. Antiguo estudiante de ciencias vegetales, ahora constructor de mundos interactivos a tiempo completo.',
+    aboutP2b: 'Desde herramientas y pipelines hasta sistemas de juego y shaders, trabajo en todo el stack del desarrollo indie: diseño, código, publicación, repetir. Cada proyecto es una oportunidad para convertir ideas en algo que los jugadores puedan tocar.',
+    aboutP3b: 'Cuando no estoy frente a una pantalla, me encontrarás esbozando mecánicas de juego, prototipando proyectos secundarios o pensando en el próximo mundo a construir.',
+    personnelData: 'Datos Personales',
+    readoutDesignation: 'Cargo', readoutDesignationVal: 'Desarrollador Indie',
+    readoutSector: 'Sector', readoutSectorVal: 'Chengdu, CN',
+    readoutStack: 'Stack', readoutStackVal: 'Desarrollo de Juegos',
+    readoutFocus: 'Enfoque', readoutFocusVal: 'Juegos Indie',
+    readoutStatus: 'Estado', readoutStatusVal: 'EN LÍNEA',
+    sectionSystems: 'Sistemas', sectionSystemsSub: 'Módulos Activos',
+    skill1Name: 'Desarrollo de Juegos', skill1Desc: 'Producción completa de juegos indie — desde diseño y mecánicas hasta publicación en Steam y live ops.',
+    skill2Name: 'Diseño de Juego y Documentación', skill2Desc: 'Documentos de diseño, construcción de mundos, balance de mecánicas y dirección creativa.',
+    skill3Name: 'Sistemas y Herramientas', skill3Desc: 'Módulos de clases reutilizables, kits de herramientas, programación de sistemas multilenguaje.',
+    skill4Name: 'Datos y Estadística', skill4Desc: 'Análisis de experimentos de campo, cálculo estadístico, procesamiento programático de datos.',
+    skill5Name: 'Escritura Técnica', skill5Desc: '8 libros auto-publicados sobre desarrollo de juegos, programación, ciencia y filosofía.',
+    skill6Name: 'Ciencias Aplicadas', skill6Desc: 'Formación en ciencias vegetales con agricultura práctica e investigación multidisciplinaria.',
+    sectionXmit: 'Transmisiones', sectionXmitSub: 'Señales Recientes',
+    proj1Name: 'Automatic Battle: Galaxy General — Lanzamiento en STEAM', proj1Desc: 'Un auto-battler de ciencia ficción independiente. Desarrollo en solitario — del diseño al lanzamiento en Steam. Lidera ejércitos, comanda generales, conquista la galaxia.',
+    sectionArchive: 'Archivo', sectionArchiveSub: 'Escritos Personales',
+    archiveNote: 'Publicaciones informales. Sin revisión por pares — pueden contener errores u omisiones.',
+    book1Name: 'Estadística de Campo con Visual Basic 6.0',
+    book1Desc: 'Implementación VB6 de métodos estadísticos del libro "Experimento de Campo y Análisis Estadístico" de Ming Daoxu. 925 pág.',
+    book2Name: 'Charlas sobre Videojuegos',
+    book2Desc: 'Reseñas y debates sobre videojuegos escritos para 17173. Clásicos, MMO, juegos móviles. 157 pág.',
+    book3Name: 'VB6.0 Clases y Módulos Útiles',
+    book3Desc: 'Colección de más de 10 años de clases y módulos reutilizables de VB6 — arrays, cadenas, matemáticas, archivos. 543 pág.',
+    book4Name: 'Ciencia y Ficción',
+    book4Desc: 'Colección de cuentos de divulgación científica y ciencia ficción sobre alimentación, medioambiente, tecnología y espacio. 169 pág.',
+    book5Name: 'El Dao De Jing de Laozi',
+    book5Desc: 'Comentario personal del Dao De Jing con comparación de tablillas de bambú, seda y múltiples ediciones. 129 pág.',
+    book6Name: 'Pionero Galáctico — Documento de Diseño',
+    book6Desc: 'Documento completo de diseño de juego sci-fi. Incluye concepto creativo, historia, personajes, sistemas urbanos, árbol tecnológico. 315 pág.',
+    book7Name: 'Notas de Estudio de C#',
+    book7Desc: 'Notas de programación C# desde variables y tipos de datos hasta clases, herencia y polimorfismo. Usado directamente para Unity. 95 pág.',
+    book8Name: 'Guía de Fresas en Maceta',
+    book8Desc: 'Guía completa de cultivo de fresas en maceta — variedades, manejo, control de plagas. 98 pág.',
+    sectionUplink: 'Enlace', sectionUplinkSub: 'Canal Abierto',
+    contactTitle: 'Establecer Conexión', contactSub: 'Señal aceptada. Esperando transmisión.',
+    contactEmail: 'CORREO', contactCsdn: 'CSDN',
+    contactFooter: 'NEURAL CONDUIT v3.7 · Nodo [001] · Enlace Activo · © 2026'
+  },
+  'it': {
+    pageTitle: 'NEURAL CONDUIT // Terminale Personale',
+    navHome: 'Home', navLog: 'Registro', navSystems: 'Sistemi', navXmit: 'Segnale', navArchive: 'Archivio', navUplink: 'Collegamento',
+    heroEyebrow: '▸ Neural Conduit v3.7 — Indie Dev Attivo',
+    heroTagline: "Creo mondi interattivi da Chengdu, una riga alla volta.",
+    heroRole: 'Sviluppatore Indie di Videogiochi · Freelancer · 20 Anni di Codice',
+    statYears: 'Anni di Codice', statActive: 'Attivo su Steam',
+    sectionLog: 'Registro Missione', sectionLogSector: 'Settore 028',
+    helloWorld: 'Ciao, Mondo.',
+    aboutP1b: "Sono Zhang Hong — uno sviluppatore indie di videogiochi e freelancer di base a Chengdu, con 20 anni di esperienza di programmazione. Ex studente di scienze vegetali, ora costruttore a tempo pieno di mondi interattivi.",
+    aboutP2b: "Da strumenti e pipeline a sistemi di gioco e shader, lavoro su tutto lo stack dello sviluppo indie — design, codice, pubblicazione, ripeti. Ogni progetto è un'occasione per trasformare le idee in qualcosa che i giocatori possono toccare.",
+    aboutP3b: "Quando non sono davanti a uno schermo, mi troverai a disegnare meccaniche di gioco, prototipare progetti secondari o pensare al prossimo mondo da costruire.",
+    personnelData: 'Dati Personali',
+    readoutDesignation: 'Qualifica', readoutDesignationVal: 'Sviluppatore Indie',
+    readoutSector: 'Settore', readoutSectorVal: 'Chengdu, CN',
+    readoutStack: 'Stack', readoutStackVal: 'Game Dev',
+    readoutFocus: 'Focus', readoutFocusVal: 'Giochi Indie',
+    readoutStatus: 'Stato', readoutStatusVal: 'ONLINE',
+    sectionSystems: 'Sistemi', sectionSystemsSub: 'Moduli Attivi',
+    skill1Name: 'Game Development', skill1Desc: 'Produzione end-to-end di giochi indie — dal design e le meccaniche fino alla pubblicazione su Steam e live ops.',
+    skill2Name: 'Game Design e Documentazione', skill2Desc: 'Documenti di design, worldbuilding, bilanciamento meccaniche e direzione creativa.',
+    skill3Name: 'Sistemi e Strumenti', skill3Desc: 'Moduli di classi riutilizzabili, toolkit di utilità, programmazione di sistema multi-linguaggio.',
+    skill4Name: 'Dati e Statistica', skill4Desc: 'Analisi di esperimenti sul campo, calcolo statistico, elaborazione dati programmatica.',
+    skill5Name: 'Scrittura Tecnica', skill5Desc: '8 libri auto-pubblicati su sviluppo giochi, programmazione, scienza e filosofia.',
+    skill6Name: 'Scienze Applicate', skill6Desc: 'Background in scienze vegetali con agricoltura pratica e ricerca multidisciplinare.',
+    sectionXmit: 'Trasmissioni', sectionXmitSub: 'Segnali Recenti',
+    proj1Name: 'Automatic Battle: Galaxy General — Uscita su STEAM', proj1Desc: 'Un auto-battler sci-fi standalone. Sviluppo completamente indipendente — dal design alla pubblicazione su Steam. Guida gli eserciti, comanda i generali, conquista la galassia.',
+    sectionArchive: 'Archivio', sectionArchiveSub: 'Scritti Personali',
+    archiveNote: 'Pubblicazioni informali. Non sottoposte a revisione — potrebbero contenere errori o omissioni.',
+    book1Name: 'Statistica di Campo con Visual Basic 6.0',
+    book1Desc: 'Implementazione VB6 dei metodi statistici da "Esperimento di Campo e Analisi Statistica" di Ming Daoxu. 925 pag.',
+    book2Name: 'Chiacchiere sui Videogiochi',
+    book2Desc: 'Recensioni e discussioni sui videogiochi scritte per 17173. Classici, MMO, giochi mobile. 157 pag.',
+    book3Name: 'VB6.0 Classi e Moduli Utili',
+    book3Desc: 'Raccolta decennale di classi e moduli VB6 riutilizzabili — array, stringhe, matematica, file. 543 pag.',
+    book4Name: 'Scienza e Fantascienza',
+    book4Desc: 'Raccolta di racconti divulgativi e di fantascienza su cibo, ambiente, tecnologia e spazio. 169 pag.',
+    book5Name: 'Il Dao De Jing di Laozi',
+    book5Desc: 'Un commentario personale del Dao De Jing con confronto tra manoscritti su bambù, seta e edizioni multiple. 129 pag.',
+    book6Name: 'Pioniere Galattico — Documento di Game Design',
+    book6Desc: 'Documento di design completo per un gioco sci-fi. Include concept creativo, storia, personaggi, sistemi urbani, albero tecnologico. 315 pag.',
+    book7Name: 'Appunti di Studio C#',
+    book7Desc: 'Appunti di programmazione C# da variabili e tipi di dati a classi, ereditarietà e polimorfismo. Usato per Unity. 95 pag.',
+    book8Name: 'Guida alle Fragole in Vaso',
+    book8Desc: 'Guida completa alla coltivazione di fragole in vaso — varietà, gestione, controllo dei parassiti. 98 pag.',
+    sectionUplink: 'Collegamento', sectionUplinkSub: 'Canale Aperto',
+    contactTitle: 'Stabilisci Connessione', contactSub: 'Segnale accettato. In attesa di trasmissione.',
+    contactEmail: 'EMAIL', contactCsdn: 'CSDN',
+    contactFooter: 'NEURAL CONDUIT v3.7 · Nodo [001] · Collegamento Attivo · © 2026'
+  }
+};
+
+// ===== I18N ENGINE =====
+let currentLang = localStorage.getItem('lang') || 'en';
+
+function applyLanguage(lang) {
+  currentLang = lang;
+  localStorage.setItem('lang', lang);
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    const text = i18n[lang]?.[key];
+    if (text !== undefined) el.textContent = text;
+  });
+
+  document.title = i18n[lang]?.pageTitle || 'NEURAL CONDUIT';
+
+  document.querySelectorAll('.lang-option').forEach(opt => {
+    opt.classList.toggle('active', opt.getAttribute('data-lang') === lang);
+  });
+  const langNames = { en: 'EN', 'zh-CN': '中', ja: '日', ko: '한', ru: 'РУ', de: 'DE', es: 'ES', it: 'IT' };
+  document.getElementById('langLabel').textContent = langNames[lang] || 'EN';
+}
+
+// ===== LANG SWITCHER UI =====
+const langSwitcher = document.getElementById('langSwitcher');
+const langBtn = document.getElementById('langBtn');
+langBtn.addEventListener('click', e => { e.stopPropagation(); langSwitcher.classList.toggle('open'); });
+document.querySelectorAll('.lang-option').forEach(opt => {
+  opt.addEventListener('click', () => {
+    const lang = opt.getAttribute('data-lang');
+    if (lang) { applyLanguage(lang); langSwitcher.classList.remove('open'); }
+  });
+});
+document.addEventListener('click', e => {
+  if (!langSwitcher.contains(e.target)) langSwitcher.classList.remove('open');
+});
+
+// ===== INIT =====
+applyLanguage(currentLang);
+
+// ===== SUBTLE PARTICLE BACKGROUND (light mode) =====
+const canvas = document.getElementById('starfield');
+const ctx = canvas.getContext('2d');
+let w, h;
+const particles = [];
+
+function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * w;
+    this.y = Math.random() * h;
+    this.size = Math.random() * 1.5 + 0.3;
+    this.opacity = Math.random() * 0.3 + 0.1;
+    this.speedX = (Math.random() - 0.5) * 0.2;
+    this.speedY = (Math.random() - 0.5) * 0.2;
+    this.isCyan = Math.random() < 0.7;
+  }
+  update() {
+    this.x += this.speedX; this.y += this.speedY;
+    if (this.x < 0 || this.x > w || this.y < 0 || this.y > h) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = this.isCyan
+      ? `rgba(0, 180, 255, ${this.opacity})`
+      : `rgba(255, 122, 0, ${this.opacity})`;
+    ctx.fill();
+  }
+}
+for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+function animate() {
+  ctx.clearRect(0, 0, w, h);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ===== NAV ACTIVE STATE =====
+const sections = document.querySelectorAll('section');
+const navLinks = document.querySelectorAll('.nav-links a');
+function updateNav() {
+  let current = '';
+  sections.forEach(s => {
+    if (s.getBoundingClientRect().top < window.innerHeight * 0.5) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+}
+window.addEventListener('scroll', updateNav, { passive: true });
+
+// ===== SCROLL-TRIGGERED FADE =====
+const scrollObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.skill-card, .project-item, .data-readout').forEach((el, i) => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+  el.style.transitionDelay = `${i * 0.05}s`;
+  scrollObserver.observe(el);
+});
+</script>
+</body>
+</html>
