@@ -427,6 +427,127 @@ section {
   color: var(--orange-dim); margin-bottom: 1.25rem;
   text-align: center; letter-spacing: 0.05em;
 }
+
+/* ===== GALLERY ===== */
+.gallery-note {
+  font-family: var(--font-mono); font-size: 0.72rem;
+  color: var(--text-dim); margin-bottom: 1.5rem;
+  text-align: center; letter-spacing: 0.05em;
+}
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+}
+.gallery-tile {
+  position: relative;
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1.5px solid var(--panel-border-soft);
+  clip-path: polygon(
+    10px 0, calc(100% - 10px) 0, 100% 10px,
+    100% calc(100% - 10px), calc(100% - 10px) 100%,
+    10px 100%, 0 calc(100% - 10px), 0 10px
+  );
+  cursor: pointer;
+  transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+}
+.gallery-tile:hover {
+  transform: translateY(-4px);
+  border-color: var(--cyan);
+  box-shadow: var(--glow-cyan);
+}
+.gallery-tile img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 0.5s;
+}
+.gallery-tile:hover img { transform: scale(1.05); }
+.gallery-tile-label {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 0.5rem 0.75rem;
+  background: linear-gradient(180deg, transparent, rgba(13, 40, 55, 0.95));
+  color: var(--text-light);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.gallery-tile:hover .gallery-tile-label { opacity: 1; }
+
+/* ===== LIGHTBOX ===== */
+.lightbox {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(13, 40, 55, 0.96);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center; justify-content: center;
+  padding: 2rem;
+}
+.lightbox.open { display: flex; }
+.lightbox-content {
+  max-width: 90vw; max-height: 90vh;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 1rem;
+}
+.lightbox-content img {
+  max-width: 90vw; max-height: 80vh;
+  object-fit: contain;
+  border: 1.5px solid var(--cyan);
+  box-shadow: var(--glow-cyan), 0 0 60px rgba(0, 0, 0, 0.5);
+  background: var(--panel);
+}
+.lightbox-caption {
+  display: flex; gap: 1.5rem;
+  font-family: var(--font-mono);
+  color: var(--text-light);
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+}
+.lightbox-caption span:first-child {
+  color: var(--cyan); font-weight: 600;
+}
+.lightbox-caption span:last-child {
+  color: var(--text-dim);
+}
+.lightbox-close, .lightbox-prev, .lightbox-next {
+  position: absolute;
+  background: var(--panel);
+  border: 1.5px solid var(--panel-border);
+  color: var(--text-light);
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: all 0.2s;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.lightbox-close {
+  top: 1.5rem; right: 1.5rem;
+  width: 44px; height: 44px;
+  font-size: 1.2rem;
+}
+.lightbox-prev, .lightbox-next {
+  top: 50%; transform: translateY(-50%);
+  width: 56px; height: 56px;
+  font-size: 2rem;
+}
+.lightbox-prev { left: 1.5rem; }
+.lightbox-next { right: 1.5rem; }
+.lightbox-close:hover, .lightbox-prev:hover, .lightbox-next:hover {
+  background: var(--cyan);
+  color: var(--void);
+  box-shadow: var(--glow-cyan);
+}
+.lightbox-prev:hover, .lightbox-next:hover { transform: translateY(-50%); }
+
+@media (max-width: 768px) {
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+  .lightbox-prev { left: 0.5rem; width: 44px; height: 44px; font-size: 1.5rem; }
+  .lightbox-next { right: 0.5rem; width: 44px; height: 44px; font-size: 1.5rem; }
+  .lightbox-close { top: 0.5rem; right: 0.5rem; }
+  .lightbox-content img { max-height: 70vh; }
+}
 .project-item {
   display: grid; grid-template-columns: 140px 1fr auto;
   align-items: center; gap: 1.5rem;
@@ -565,6 +686,7 @@ section {
       <li><a href="#log" data-i18n="navLog">Log</a></li>
       <li><a href="#systems" data-i18n="navSystems">Systems</a></li>
       <li><a href="#transmissions" data-i18n="navXmit">Xmit</a></li>
+      <li><a href="#gallery" data-i18n="navGallery">Gallery</a></li>
       <li><a href="#archive" data-i18n="navArchive">Archive</a></li>
       <li><a href="#uplink" data-i18n="navUplink">Uplink</a></li>
     </ul>
@@ -746,6 +868,29 @@ section {
     </div>
   </section>
 
+  <!-- GALLERY / SCREENSHOTS -->
+  <section id="gallery">
+    <div class="wrapper">
+      <p class="section-label"><span data-i18n="sectionGallery">Gallery</span> — <span data-i18n="sectionGallerySub">Character Roster</span></p>
+      <p class="gallery-note" data-i18n="galleryNote">Click any tile to open the full image. Use arrow keys to navigate.</p>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">✕</button>
+    <button class="lightbox-prev" id="lightboxPrev" aria-label="Previous">‹</button>
+    <button class="lightbox-next" id="lightboxNext" aria-label="Next">›</button>
+    <div class="lightbox-content">
+      <img id="lightboxImg" alt="">
+      <div class="lightbox-caption">
+        <span id="lightboxName"></span>
+        <span id="lightboxCounter"></span>
+      </div>
+    </div>
+  </div>
+
   <!-- ARCHIVE / LIBRARY -->
   <section id="archive">
     <div class="wrapper">
@@ -844,7 +989,7 @@ section {
 const i18n = {
   'en': {
     pageTitle: 'NEURAL CONDUIT // Personal Terminal',
-    navHome: 'Home', navLog: 'Log', navSystems: 'Systems', navXmit: 'Xmit', navArchive: 'Archive', navUplink: 'Uplink',
+    navHome: 'Home', navLog: 'Log', navSystems: 'Systems', navXmit: 'Xmit', navGallery: 'Gallery', navArchive: 'Archive', navUplink: 'Uplink',
     heroEyebrow: '▸ Neural Conduit v3.7 — Indie Dev Active',
     heroTagline: 'Crafting interactive worlds from Chengdu, one line at a time.',
     heroRole: 'Indie Game Developer · Freelancer · 20 Years of Code',
@@ -869,6 +1014,8 @@ const i18n = {
     skill6Name: 'Applied Sciences', skill6Desc: 'Plant science background with practical agriculture and multidisciplinary research.',
     sectionXmit: 'Transmissions', sectionXmitSub: 'Recent Signals',
     proj1Name: 'Automatic Battle: Galaxy General — STEAM Release', proj1Desc: 'A standalone sci-fi auto-battler. Solo-developed from design to Steam launch. Lead armies, command generals, conquer the galaxy.',
+    sectionGallery: 'Gallery', sectionGallerySub: 'Character Roster',
+    galleryNote: 'Click any tile to open the full image. Use arrow keys to navigate.',
     sectionArchive: 'Archive', sectionArchiveSub: 'Personal Writings',
     archiveNote: 'Informal publications. Not peer-reviewed — may contain errors or omissions.',
     book1Name: 'Field Statistics with Visual Basic 6.0',
@@ -894,7 +1041,7 @@ const i18n = {
   },
   'zh-CN': {
     pageTitle: '神经导管 // 个人终端',
-    navHome: '首页', navLog: '日志', navSystems: '系统', navXmit: '信号', navArchive: '文库', navUplink: '连接',
+    navHome: '首页', navLog: '日志', navSystems: '系统', navXmit: '信号', navGallery: '画廊', navArchive: '文库', navUplink: '连接',
     heroEyebrow: '▸ Neural Conduit v3.7 — 独立开发者 活跃',
     heroTagline: '在成都，一行一行构建可交互的世界。',
     heroRole: '独立游戏开发者 · 自由职业者 · 编程 20 年',
@@ -919,6 +1066,8 @@ const i18n = {
     skill6Name: '应用科学', skill6Desc: '植物科学背景，具备实际农业操作和多学科交叉研究能力。',
     sectionXmit: '信号传输', sectionXmitSub: '近期信号',
     proj1Name: '《自动战斗：银河将军》 — STEAM 上架', proj1Desc: 'STEAM 平台单机科幻自动战斗游戏。从设计到发行全程独立完成。统率军队，指挥将军，征服银河。',
+    sectionGallery: '画廊', sectionGallerySub: '角色档案',
+    galleryNote: '点击任意图片可全屏查看，使用方向键切换。',
     sectionArchive: '文库', sectionArchiveSub: '个人著作',
     archiveNote: '非正式出版物，未经同行评审——可能存在错漏。',
     book1Name: '田间统计分析的 Visual Basic 6.0 程序',
@@ -944,7 +1093,7 @@ const i18n = {
   },
   'ja': {
     pageTitle: 'NEURAL CONDUIT // 個人ターミナル',
-    navHome: 'ホーム', navLog: 'ログ', navSystems: 'システム', navXmit: '送信', navArchive: '文庫', navUplink: '接続',
+    navHome: 'ホーム', navLog: 'ログ', navSystems: 'システム', navXmit: '送信', navGallery: 'ギャラリー', navArchive: '文庫', navUplink: '接続',
     heroEyebrow: '▸ Neural Conduit v3.7 — インディーデベロッパー有効',
     heroTagline: '成都から、一行ずつインタラクティブな世界を創造。',
     heroRole: 'インディーゲーム開発者 · フリーランス · 20年のコード',
@@ -969,6 +1118,8 @@ const i18n = {
     skill6Name: '応用科学', skill6Desc: '植物科学のバックグラウンドと実践的農業、学際的研究能力。',
     sectionXmit: '送信', sectionXmitSub: '最近の信号',
     proj1Name: 'Automatic Battle: Galaxy General — STEAMリリース', proj1Desc: 'スタンドアロンのSFオートバトラー。設計からSteamリリースまで一人で開発。軍を率い、将軍を指揮し、銀河を征服せよ。',
+    sectionGallery: 'ギャラリー', sectionGallerySub: 'キャラクター一覧',
+    galleryNote: 'タイルをクリックで原画表示。矢印キーで切替。',
     sectionArchive: '文庫', sectionArchiveSub: '個人著作',
     archiveNote: '非公式出版物。査読なし——誤りや欠落の可能性があります。',
     book1Name: 'Visual Basic 6.0による圃場統計解析',
@@ -994,7 +1145,7 @@ const i18n = {
   },
   'ko': {
     pageTitle: 'NEURAL CONDUIT // 개인 터미널',
-    navHome: '홈', navLog: '로그', navSystems: '시스템', navXmit: '송신', navArchive: '문고', navUplink: '접속',
+    navHome: '홈', navLog: '로그', navSystems: '시스템', navXmit: '송신', navGallery: '갤러리', navArchive: '문고', navUplink: '접속',
     heroEyebrow: '▸ Neural Conduit v3.7 — 인디 개발자 활성',
     heroTagline: '청두에서 한 줄씩 인터랙티브 세계를 만들어 갑니다.',
     heroRole: '인디 게임 개발자 · 프리랜서 · 20년 코딩',
@@ -1019,6 +1170,8 @@ const i18n = {
     skill6Name: '응용 과학', skill6Desc: '식물 과학 배경, 실용적 농업 및 학제 간 연구 능력.',
     sectionXmit: '송신', sectionXmitSub: '최근 신호',
     proj1Name: 'Automatic Battle: Galaxy General — STEAM 출시', proj1Desc: '스탠드얼론 SF 오토 배틀러. 설계부터 Steam 출시까지 1인 개발. 군대를 이끌고, 장수를 지휘하며, 은하를 정복하라.',
+    sectionGallery: '갤러리', sectionGallerySub: '캐릭터 도감',
+    galleryNote: '타일을 클릭하면 원본 이미지를 볼 수 있습니다. 화살표 키로 이동.',
     sectionArchive: '문고', sectionArchiveSub: '개인 저작',
     archiveNote: '비공식 출판물. 동료 검토 없음 — 오류나 누락이 있을 수 있습니다.',
     book1Name: 'Visual Basic 6.0을 이용한 포장 통계 분석',
@@ -1044,7 +1197,7 @@ const i18n = {
   },
   'ru': {
     pageTitle: 'NEURAL CONDUIT // Персональный Терминал',
-    navHome: 'Главная', navLog: 'Журнал', navSystems: 'Системы', navXmit: 'Сигнал', navArchive: 'Архив', navUplink: 'Связь',
+    navHome: 'Главная', navLog: 'Журнал', navSystems: 'Системы', navXmit: 'Сигнал', navGallery: 'Галерея', navArchive: 'Архив', navUplink: 'Связь',
     heroEyebrow: '▸ Neural Conduit v3.7 — Инди-разработчик Активен',
     heroTagline: 'Создаю интерактивные миры из Чэнду, строка за строкой.',
     heroRole: 'Инди-разработчик игр · Фрилансер · 20 лет в коде',
@@ -1069,6 +1222,8 @@ const i18n = {
     skill6Name: 'Прикладные Науки', skill6Desc: 'Образование в области растениеводства, практическое сельское хозяйство и междисциплинарные исследования.',
     sectionXmit: 'Передачи', sectionXmitSub: 'Последние Сигналы',
     proj1Name: 'Automatic Battle: Galaxy General — Релиз в STEAM', proj1Desc: 'Автономная sci-fi авто-битва. Полностью инди-разработка — от дизайна до релиза в Steam. Командуй армиями, веди генералов, покоряй галактику.',
+    sectionGallery: 'Галерея', sectionGallerySub: 'Список Персонажей',
+    galleryNote: 'Нажмите на плитку для просмотра полного изображения. Используйте стрелки для навигации.',
     sectionArchive: 'Архив', sectionArchiveSub: 'Личные Труды',
     archiveNote: 'Неофициальные публикации. Без рецензирования — могут содержать ошибки или пропуски.',
     book1Name: 'Полевая Статистика на Visual Basic 6.0',
@@ -1094,7 +1249,7 @@ const i18n = {
   },
   'de': {
     pageTitle: 'NEURAL CONDUIT // Persönliches Terminal',
-    navHome: 'Start', navLog: 'Logbuch', navSystems: 'Systeme', navXmit: 'Signal', navArchive: 'Archiv', navUplink: 'Kontakt',
+    navHome: 'Start', navLog: 'Logbuch', navSystems: 'Systeme', navXmit: 'Signal', navGallery: 'Galerie', navArchive: 'Archiv', navUplink: 'Kontakt',
     heroEyebrow: '▸ Neural Conduit v3.7 — Indie-Entwickler Aktiv',
     heroTagline: 'Baue interaktive Welten aus Chengdu, Zeile für Zeile.',
     heroRole: 'Indie-Spieleentwickler · Freelancer · 20 Jahre Code',
@@ -1119,6 +1274,8 @@ const i18n = {
     skill6Name: 'Angewandte Wissenschaften', skill6Desc: 'Pflanzenwissenschaftlicher Hintergrund mit praktischer Landwirtschaft und interdisziplinärer Forschung.',
     sectionXmit: 'Übertragungen', sectionXmitSub: 'Letzte Signale',
     proj1Name: 'Automatic Battle: Galaxy General — STEAM-Veröffentlichung', proj1Desc: 'Ein eigenständiger Sci-Fi-Auto-Battler. Komplett im Indie-Verfahren entwickelt — vom Design bis zum Steam-Release. Führe Armeen, kommandiere Generäle, erobern die Galaxie.',
+    sectionGallery: 'Galerie', sectionGallerySub: 'Charakter-Roster',
+    galleryNote: 'Klicke auf eine Kachel für das volle Bild. Pfeiltasten zum Navigieren.',
     sectionArchive: 'Archiv', sectionArchiveSub: 'Persönliche Schriften',
     archiveNote: 'Informelle Veröffentlichungen. Kein Peer-Review — kann Fehler oder Auslassungen enthalten.',
     book1Name: 'Feldstatistik mit Visual Basic 6.0',
@@ -1144,7 +1301,7 @@ const i18n = {
   },
   'es': {
     pageTitle: 'NEURAL CONDUIT // Terminal Personal',
-    navHome: 'Inicio', navLog: 'Registro', navSystems: 'Sistemas', navXmit: 'Señal', navArchive: 'Archivo', navUplink: 'Enlace',
+    navHome: 'Inicio', navLog: 'Registro', navSystems: 'Sistemas', navXmit: 'Señal', navGallery: 'Galería', navArchive: 'Archivo', navUplink: 'Enlace',
     heroEyebrow: '▸ Neural Conduit v3.7 — Indie Dev Activo',
     heroTagline: 'Creando mundos interactivos desde Chengdu, línea a línea.',
     heroRole: 'Desarrollador Indie de Juegos · Freelancer · 20 Años de Código',
@@ -1169,6 +1326,8 @@ const i18n = {
     skill6Name: 'Ciencias Aplicadas', skill6Desc: 'Formación en ciencias vegetales con agricultura práctica e investigación multidisciplinaria.',
     sectionXmit: 'Transmisiones', sectionXmitSub: 'Señales Recientes',
     proj1Name: 'Automatic Battle: Galaxy General — Lanzamiento en STEAM', proj1Desc: 'Un auto-battler de ciencia ficción independiente. Desarrollo en solitario — del diseño al lanzamiento en Steam. Lidera ejércitos, comanda generales, conquista la galaxia.',
+    sectionGallery: 'Galería', sectionGallerySub: 'Lista de Personajes',
+    galleryNote: 'Haz clic en una imagen para verla completa. Usa las flechas para navegar.',
     sectionArchive: 'Archivo', sectionArchiveSub: 'Escritos Personales',
     archiveNote: 'Publicaciones informales. Sin revisión por pares — pueden contener errores u omisiones.',
     book1Name: 'Estadística de Campo con Visual Basic 6.0',
@@ -1194,7 +1353,7 @@ const i18n = {
   },
   'it': {
     pageTitle: 'NEURAL CONDUIT // Terminale Personale',
-    navHome: 'Home', navLog: 'Registro', navSystems: 'Sistemi', navXmit: 'Segnale', navArchive: 'Archivio', navUplink: 'Collegamento',
+    navHome: 'Home', navLog: 'Registro', navSystems: 'Sistemi', navXmit: 'Segnale', navGallery: 'Galleria', navArchive: 'Archivio', navUplink: 'Collegamento',
     heroEyebrow: '▸ Neural Conduit v3.7 — Indie Dev Attivo',
     heroTagline: "Creo mondi interattivi da Chengdu, una riga alla volta.",
     heroRole: 'Sviluppatore Indie di Videogiochi · Freelancer · 20 Anni di Codice',
@@ -1219,6 +1378,8 @@ const i18n = {
     skill6Name: 'Scienze Applicate', skill6Desc: 'Background in scienze vegetali con agricoltura pratica e ricerca multidisciplinare.',
     sectionXmit: 'Trasmissioni', sectionXmitSub: 'Segnali Recenti',
     proj1Name: 'Automatic Battle: Galaxy General — Uscita su STEAM', proj1Desc: 'Un auto-battler sci-fi standalone. Sviluppo completamente indipendente — dal design alla pubblicazione su Steam. Guida gli eserciti, comanda i generali, conquista la galassia.',
+    sectionGallery: 'Galleria', sectionGallerySub: 'Lista Personaggi',
+    galleryNote: 'Clicca su una tessera per aprire l\'immagine. Usa le frecce per navigare.',
     sectionArchive: 'Archivio', sectionArchiveSub: 'Scritti Personali',
     archiveNote: 'Pubblicazioni informali. Non sottoposte a revisione — potrebbero contenere errori o omissioni.',
     book1Name: 'Statistica di Campo con Visual Basic 6.0',
@@ -1357,6 +1518,135 @@ document.querySelectorAll('.skill-card, .project-item, .data-readout').forEach((
   el.style.transitionDelay = `${i * 0.05}s`;
   scrollObserver.observe(el);
 });
+
+// ===== GALLERY =====
+// Adding images: drop new files into gallery/ folder, then add an entry here with the character name.
+const galleryData = [
+  { file: 'CharacterIllustration_0.png',  name: 'Amelia — 艾米莉亚' },
+  { file: 'CharacterIllustration_1.png',  name: 'One — 一' },
+  { file: 'CharacterIllustration_2.png',  name: 'Olivia — 奥利维亚' },
+  { file: 'CharacterIllustration_3.png',  name: 'Luna — 露娜' },
+  { file: 'CharacterIllustration_4.png',  name: 'Marilyn — 玛丽琳' },
+  { file: 'CharacterIllustration_5.png',  name: 'Natalie — 娜塔莉' },
+  { file: 'CharacterIllustration_6.png',  name: 'Sofia — 索菲亚' },
+  { file: 'CharacterIllustration_7.png',  name: 'Alyson — 艾莉森' },
+  { file: 'CharacterIllustration_8.png',  name: 'Zoe — 佐伊' },
+  { file: 'CharacterIllustration_9.png',  name: 'Lillian — 莉莉安' },
+  { file: 'CharacterIllustration_10.png', name: 'Clara — 克拉拉' },
+  { file: 'CharacterIllustration_11.png', name: 'Regina — 瑞金娜' },
+  { file: 'CharacterIllustration_12.png', name: 'Lilith — 莉莉丝' },
+  { file: 'CharacterIllustration_13.png', name: 'Fiona — 菲奥娜' },
+  { file: 'CharacterIllustration_14.png', name: 'Juliana — 朱莉安娜' },
+  { file: 'CharacterIllustration_15.png', name: 'Alessandra — 艾莉森诺拉' },
+  { file: 'CharacterIllustration_16.png', name: 'Alejandra — 艾莉森达' },
+  { file: 'CharacterIllustration_17.png', name: 'Samantha — 萨曼莎' },
+  { file: 'CharacterIllustration_18.png', name: 'Cecilia — 茜茜莉亚' },
+  { file: 'CharacterIllustration_19.png', name: 'Nora — 诺拉' },
+  { file: 'CharacterIllustration_20.png', name: 'Zero — 零' },
+  { file: 'CharacterIllustration_21.png', name: 'SeaTide — 海潮' },
+  { file: 'CharacterIllustration_22.png', name: 'LittleBear — 小熊' },
+  { file: 'CharacterIllustration_23.png', name: 'WarriorMaiden — 战姬' },
+  { file: 'CharacterIllustration_24.png', name: 'Violet — 紫罗兰' },
+  { file: 'CharacterIllustration_25.png', name: 'Flame — 火焰' },
+  { file: 'CharacterIllustration_26.png', name: 'Gale — 疾风' },
+  { file: 'CharacterIllustration_27.png', name: 'OrangeLight — 橙光' },
+  { file: 'CharacterIllustration_28.png', name: 'Tianji — 天玑' },
+  { file: 'CharacterIllustration_29.png', name: 'Spring — 春' },
+];
+
+const galleryGrid = document.getElementById('galleryGrid');
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightboxImg');
+const lightboxName = document.getElementById('lightboxName');
+const lightboxCounter = document.getElementById('lightboxCounter');
+const lightboxClose = document.getElementById('lightboxClose');
+const lightboxPrev = document.getElementById('lightboxPrev');
+const lightboxNext = document.getElementById('lightboxNext');
+let currentIndex = 0;
+
+function renderGallery() {
+  galleryGrid.innerHTML = '';
+  galleryData.forEach((item, i) => {
+    const tile = document.createElement('div');
+    tile.className = 'gallery-tile';
+    tile.addEventListener('click', () => openLightbox(i));
+    const img = document.createElement('img');
+    img.src = 'gallery/' + item.file;
+    img.alt = item.name;
+    img.loading = 'lazy';
+    const label = document.createElement('div');
+    label.className = 'gallery-tile-label';
+    label.textContent = item.name;
+    tile.appendChild(img);
+    tile.appendChild(label);
+    galleryGrid.appendChild(tile);
+  });
+}
+
+function openLightbox(idx) {
+  currentIndex = idx;
+  updateLightbox();
+  lightbox.classList.add('open');
+  lightbox.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  lightbox.classList.remove('open');
+  lightbox.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+function updateLightbox() {
+  const item = galleryData[currentIndex];
+  lightboxImg.src = 'gallery/' + item.file;
+  lightboxImg.alt = item.name;
+  lightboxName.textContent = item.name;
+  lightboxCounter.textContent = `${currentIndex + 1} / ${galleryData.length}`;
+}
+
+function nextImg() {
+  currentIndex = (currentIndex + 1) % galleryData.length;
+  updateLightbox();
+}
+
+function prevImg() {
+  currentIndex = (currentIndex - 1 + galleryData.length) % galleryData.length;
+  updateLightbox();
+}
+
+lightboxClose.addEventListener('click', closeLightbox);
+lightboxNext.addEventListener('click', nextImg);
+lightboxPrev.addEventListener('click', prevImg);
+lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+document.addEventListener('keydown', (e) => {
+  if (!lightbox.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  else if (e.key === 'ArrowRight') nextImg();
+  else if (e.key === 'ArrowLeft') prevImg();
+});
+
+// Scroll-trigger fade for gallery tiles
+const galleryTileObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.08 });
+function observeGalleryTiles() {
+  document.querySelectorAll('.gallery-tile').forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.5s ease-out, transform 0.5s ease-out';
+    el.style.transitionDelay = `${(i % 12) * 0.04}s`;
+    galleryTileObserver.observe(el);
+  });
+}
+
+renderGallery();
+observeGalleryTiles();
 </script>
 </body>
 </html>
