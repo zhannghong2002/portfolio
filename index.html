@@ -441,7 +441,7 @@ section {
 }
 .gallery-tile {
   position: relative;
-  aspect-ratio: 3/4;
+  height: 240px;
   overflow: hidden;
   background: var(--panel);
   border: 1.5px solid var(--panel-border-soft);
@@ -543,6 +543,7 @@ section {
 
 @media (max-width: 768px) {
   .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+  .gallery-tile { height: 180px; }
   .lightbox-prev { left: 0.5rem; width: 44px; height: 44px; font-size: 1.5rem; }
   .lightbox-next { right: 0.5rem; width: 44px; height: 44px; font-size: 1.5rem; }
   .lightbox-close { top: 0.5rem; right: 0.5rem; }
@@ -1552,6 +1553,77 @@ const galleryData = [
   { file: 'CharacterIllustration_27.png', name: 'OrangeLight — 橙光' },
   { file: 'CharacterIllustration_28.png', name: 'Tianji — 天玑' },
   { file: 'CharacterIllustration_29.png', name: 'Spring — 春' },
+  // Game screenshots — placeholder names, tell me the right names to update
+  { file: '001.webp', name: 'Screenshot 001' },
+  { file: '002.webp', name: 'Screenshot 002' },
+  { file: '003.webp', name: 'Screenshot 003' },
+  { file: '004.webp', name: 'Screenshot 004' },
+  { file: '005.webp', name: 'Screenshot 005' },
+  { file: '006.webp', name: 'Screenshot 006' },
+  { file: '007.webp', name: 'Screenshot 007' },
+  { file: '008.webp', name: 'Screenshot 008' },
+  { file: '009.webp', name: 'Screenshot 009' },
+  { file: '010.webp', name: 'Screenshot 010' },
+  { file: '011.webp', name: 'Screenshot 011' },
+  { file: '012.webp', name: 'Screenshot 012' },
+  { file: '013.webp', name: 'Screenshot 013' },
+  { file: '014.webp', name: 'Screenshot 014' },
+  { file: '015.webp', name: 'Screenshot 015' },
+  { file: '016.webp', name: 'Screenshot 016' },
+  { file: '017.webp', name: 'Screenshot 017' },
+  { file: '018.webp', name: 'Screenshot 018' },
+  { file: '019.webp', name: 'Screenshot 019' },
+  { file: '020.webp', name: 'Screenshot 020' },
+  { file: '021.webp', name: 'Screenshot 021' },
+  { file: '022.webp', name: 'Screenshot 022' },
+  { file: '023.webp', name: 'Screenshot 023' },
+  { file: '024.webp', name: 'Screenshot 024' },
+  { file: '025.webp', name: 'Screenshot 025' },
+  { file: '026.webp', name: 'Screenshot 026' },
+  { file: '027.webp', name: 'Screenshot 027' },
+  { file: '028.webp', name: 'Screenshot 028' },
+  { file: '029.webp', name: 'Screenshot 029' },
+  { file: '030.webp', name: 'Screenshot 030' },
+  { file: '031.webp', name: 'Screenshot 031' },
+  { file: '032.webp', name: 'Screenshot 032' },
+  { file: '033.webp', name: 'Screenshot 033' },
+  { file: '034.webp', name: 'Screenshot 034' },
+  { file: '035.webp', name: 'Screenshot 035' },
+  { file: '036.webp', name: 'Screenshot 036' },
+  { file: '037.webp', name: 'Screenshot 037' },
+  { file: '038.webp', name: 'Screenshot 038' },
+  { file: '039.webp', name: 'Screenshot 039' },
+  { file: '040.webp', name: 'Screenshot 040' },
+  { file: '041.webp', name: 'Screenshot 041' },
+  { file: '042.webp', name: 'Screenshot 042' },
+  { file: '043.webp', name: 'Screenshot 043' },
+  { file: '044.webp', name: 'Screenshot 044' },
+  { file: '045.webp', name: 'Screenshot 045' },
+  { file: '046.webp', name: 'Screenshot 046' },
+  { file: '047.webp', name: 'Screenshot 047' },
+  { file: '048.webp', name: 'Screenshot 048' },
+  { file: '049.webp', name: 'Screenshot 049' },
+  { file: '050.webp', name: 'Screenshot 050' },
+  { file: '051.webp', name: 'Screenshot 051' },
+  { file: '052.webp', name: 'Screenshot 052' },
+  { file: '053.webp', name: 'Screenshot 053' },
+  { file: '054.webp', name: 'Screenshot 054' },
+  { file: '055.webp', name: 'Screenshot 055' },
+  { file: '056.webp', name: 'Screenshot 056' },
+  { file: '057.webp', name: 'Screenshot 057' },
+  { file: '058.webp', name: 'Screenshot 058' },
+  { file: '059.webp', name: 'Screenshot 059' },
+  { file: '060.webp', name: 'Screenshot 060' },
+  { file: '101.webp', name: 'Screenshot 101' },
+  { file: '102.webp', name: 'Screenshot 102' },
+  { file: '103.webp', name: 'Screenshot 103' },
+  { file: '104.webp', name: 'Screenshot 104' },
+  { file: '105.webp', name: 'Screenshot 105' },
+  { file: '106.webp', name: 'Screenshot 106' },
+  { file: '107.webp', name: 'Screenshot 107' },
+  { file: '108.webp', name: 'Screenshot 108' },
+  { file: '109.webp', name: 'Screenshot 109' },
+  { file: '110.webp', name: 'Screenshot 110' },
 ];
 
 const galleryGrid = document.getElementById('galleryGrid');
