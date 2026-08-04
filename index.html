@@ -556,6 +556,7 @@ section {
 @media (max-width: 768px) {
   .gallery-grid { grid-template-columns: repeat(3, 1fr); }
   .gallery-tile { height: 180px; }
+  .video-container video { max-height: 280px; }
   .lightbox-prev { left: 0.5rem; width: 44px; height: 44px; font-size: 1.5rem; }
   .lightbox-next { right: 0.5rem; width: 44px; height: 44px; font-size: 1.5rem; }
   .lightbox-close { top: 0.5rem; right: 0.5rem; }
@@ -603,6 +604,96 @@ section {
   color: var(--cyan); transition: transform 0.3s;
 }
 .project-item:hover .project-arrow { transform: translateX(6px); color: var(--orange); }
+
+/* ===== VIDEO ===== */
+.video-container {
+  max-width: 900px; margin: 0 auto;
+  border: 1.5px solid var(--panel-border);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  overflow: hidden;
+  box-shadow: var(--glow-cyan);
+}
+.video-container video {
+  width: 100%; display: block;
+  max-height: 500px; background: #000;
+}
+
+/* ===== MUSIC PLAYER ===== */
+.music-btn {
+  position: fixed; bottom: 2rem; right: 2rem; z-index: 9998;
+  width: 50px; height: 50px;
+  background: var(--panel);
+  border: 1.5px solid var(--cyan);
+  border-radius: 50%;
+  color: var(--cyan);
+  font-size: 1.3rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s;
+  box-shadow: var(--glow-cyan);
+}
+.music-btn:hover { background: var(--cyan); color: var(--void); transform: scale(1.1); }
+.music-btn.playing { border-color: var(--orange); color: var(--orange); box-shadow: var(--glow-orange); }
+.music-player {
+  position: fixed; bottom: 7rem; right: 2rem; z-index: 9997;
+  background: var(--panel);
+  border: 1.5px solid var(--panel-border);
+  backdrop-filter: blur(16px);
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+  padding: 1rem;
+  min-width: 280px;
+  display: none;
+  box-shadow: var(--glow-cyan);
+}
+.music-player.open { display: block; }
+.music-player h3 {
+  font-family: var(--font-display); font-size: 0.9rem;
+  color: var(--cyan); margin-bottom: 0.75rem;
+  letter-spacing: 0.05em;
+}
+.music-track {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem; cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s; margin-bottom: 0.25rem;
+}
+.music-track:hover { border-color: var(--panel-border); }
+.music-track.active { border-color: var(--orange); background: rgba(255,122,0,0.08); }
+.music-track-btn {
+  width: 28px; height: 28px; min-width: 28px;
+  background: none; border: 1px solid var(--cyan);
+  color: var(--cyan); cursor: pointer;
+  font-family: var(--font-mono); font-size: 0.7rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.music-track.active .music-track-btn { border-color: var(--orange); color: var(--orange); }
+.music-track-btn:hover { background: var(--cyan); color: var(--void); }
+.music-track-name {
+  font-family: var(--font-mono); font-size: 0.68rem;
+  color: var(--text-light); flex: 1;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  letter-spacing: 0.03em;
+}
+.music-player .volume-row {
+  display: flex; align-items: center; gap: 0.5rem;
+  margin-top: 0.75rem; padding-top: 0.75rem;
+  border-top: 1px solid var(--panel-border-soft);
+}
+.volume-row label {
+  font-family: var(--font-mono); font-size: 0.62rem;
+  color: var(--text-light-dim); letter-spacing: 0.05em;
+}
+.volume-row input[type=range] {
+  flex: 1; height: 4px;
+  -webkit-appearance: none; background: var(--panel-border-soft);
+  border-radius: 2px;
+}
+.volume-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px;
+  background: var(--cyan); cursor: pointer;
+  clip-path: polygon(4px 0, 10px 0, 14px 4px, 14px 10px, 10px 14px, 4px 14px, 0 10px, 0 4px);
+}
 
 /* ===== CONTACT ===== */
 .contact-inner { text-align: center; max-width: 600px; margin: 0 auto; }
@@ -980,6 +1071,19 @@ section {
     </div>
   </div>
 
+  <!-- VIDEO / GAMEPLAY -->
+  <section id="video">
+    <div class="wrapper">
+      <p class="section-label"><span data-i18n="sectionVideo">Video</span> — <span data-i18n="sectionVideoSub">Gameplay Demo</span></p>
+      <div class="video-container">
+        <video controls preload="metadata" poster="">
+          <source src="media/实机视屏.mp4" type="video/mp4">
+          <span data-i18n="videoFallback">Your browser does not support HTML video.</span>
+        </video>
+      </div>
+    </div>
+  </section>
+
   <!-- CONTACT / UPLINK -->
   <section id="uplink">
     <div class="wrapper">
@@ -998,6 +1102,20 @@ section {
     </div>
   </section>
 </main>
+
+<!-- MUSIC PLAYER -->
+<button class="music-btn" id="musicBtn" title="Background Music">♫</button>
+<div class="music-player" id="musicPlayer">
+  <h3 data-i18n="musicTitle">Background Music</h3>
+  <div class="music-track" data-track="0"><button class="music-track-btn">▶</button><span class="music-track-name">不灭铁星 — Zvezda Zheleznaya</span></div>
+  <div class="music-track" data-track="1"><button class="music-track-btn">▶</button><span class="music-track-name">龍虎の陣</span></div>
+  <div class="music-track" data-track="2"><button class="music-track-btn">▶</button><span class="music-track-name">永恒的光辉</span></div>
+  <div class="music-track" data-track="3"><button class="music-track-btn">▶</button><span class="music-track-name">Rithfidh na Finscéil Go Deo</span></div>
+  <div class="volume-row">
+    <label data-i18n="volLabel">VOL</label>
+    <input type="range" id="volumeSlider" min="0" max="100" value="40">
+  </div>
+</div>
 
 <script>
 // ===== I18N DATA =====
@@ -1031,6 +1149,10 @@ const i18n = {
     proj1Name: 'Automatic Battle: Galaxy General — STEAM Release', proj1Desc: 'A standalone sci-fi auto-battler. Solo-developed from design to Steam launch. Lead armies, command generals, conquer the galaxy.',
     sectionGallery: 'Gallery', sectionGallerySub: 'Character Roster',
     galleryNote: 'Click any tile to open the full image. Use arrow keys to navigate.',
+    sectionVideo: 'Video', sectionVideoSub: 'Gameplay Demo',
+    videoFallback: 'Your browser does not support HTML video.',
+    musicTitle: 'Background Music',
+    volLabel: 'VOL',
     sectionArchive: 'Archive', sectionArchiveSub: 'Personal Writings',
     archiveNote: 'Informal publications. Not peer-reviewed — may contain errors or omissions.',
     book1Name: 'Field Statistics with Visual Basic 6.0',
@@ -1083,6 +1205,10 @@ const i18n = {
     proj1Name: '《自动战斗：银河将军》 — STEAM 上架', proj1Desc: 'STEAM 平台单机科幻自动战斗游戏。从设计到发行全程独立完成。统率军队，指挥将军，征服银河。',
     sectionGallery: '画廊', sectionGallerySub: '角色档案',
     galleryNote: '点击任意图片可全屏查看，使用方向键切换。',
+    sectionVideo: '视频', sectionVideoSub: '实机演示',
+    videoFallback: '您的浏览器不支持 HTML 视频播放。',
+    musicTitle: '背景音乐',
+    volLabel: '音量',
     sectionArchive: '文库', sectionArchiveSub: '个人著作',
     archiveNote: '非正式出版物，未经同行评审——可能存在错漏。',
     book1Name: '田间统计分析的 Visual Basic 6.0 程序',
@@ -1135,6 +1261,10 @@ const i18n = {
     proj1Name: 'Automatic Battle: Galaxy General — STEAMリリース', proj1Desc: 'スタンドアロンのSFオートバトラー。設計からSteamリリースまで一人で開発。軍を率い、将軍を指揮し、銀河を征服せよ。',
     sectionGallery: 'ギャラリー', sectionGallerySub: 'キャラクター一覧',
     galleryNote: 'タイルをクリックで原画表示。矢印キーで切替。',
+    sectionVideo: '動画', sectionVideoSub: '実機デモ',
+    videoFallback: 'お使いのブラウザはHTMLビデオに対応していません。',
+    musicTitle: 'BGM',
+    volLabel: '音量',
     sectionArchive: '文庫', sectionArchiveSub: '個人著作',
     archiveNote: '非公式出版物。査読なし——誤りや欠落の可能性があります。',
     book1Name: 'Visual Basic 6.0による圃場統計解析',
@@ -1187,6 +1317,10 @@ const i18n = {
     proj1Name: 'Automatic Battle: Galaxy General — STEAM 출시', proj1Desc: '스탠드얼론 SF 오토 배틀러. 설계부터 Steam 출시까지 1인 개발. 군대를 이끌고, 장수를 지휘하며, 은하를 정복하라.',
     sectionGallery: '갤러리', sectionGallerySub: '캐릭터 도감',
     galleryNote: '타일을 클릭하면 원본 이미지를 볼 수 있습니다. 화살표 키로 이동.',
+    sectionVideo: '비디오', sectionVideoSub: '실기 데모',
+    videoFallback: '브라우저가 HTML 비디오를 지원하지 않습니다.',
+    musicTitle: '배경 음악',
+    volLabel: '볼륨',
     sectionArchive: '문고', sectionArchiveSub: '개인 저작',
     archiveNote: '비공식 출판물. 동료 검토 없음 — 오류나 누락이 있을 수 있습니다.',
     book1Name: 'Visual Basic 6.0을 이용한 포장 통계 분석',
@@ -1239,6 +1373,10 @@ const i18n = {
     proj1Name: 'Automatic Battle: Galaxy General — Релиз в STEAM', proj1Desc: 'Автономная sci-fi авто-битва. Полностью инди-разработка — от дизайна до релиза в Steam. Командуй армиями, веди генералов, покоряй галактику.',
     sectionGallery: 'Галерея', sectionGallerySub: 'Список Персонажей',
     galleryNote: 'Нажмите на плитку для просмотра полного изображения. Используйте стрелки для навигации.',
+    sectionVideo: 'Видео', sectionVideoSub: 'Игровой Процесс',
+    videoFallback: 'Ваш браузер не поддерживает HTML видео.',
+    musicTitle: 'Фоновая Музыка',
+    volLabel: 'ГРОМК',
     sectionArchive: 'Архив', sectionArchiveSub: 'Личные Труды',
     archiveNote: 'Неофициальные публикации. Без рецензирования — могут содержать ошибки или пропуски.',
     book1Name: 'Полевая Статистика на Visual Basic 6.0',
@@ -1291,6 +1429,10 @@ const i18n = {
     proj1Name: 'Automatic Battle: Galaxy General — STEAM-Veröffentlichung', proj1Desc: 'Ein eigenständiger Sci-Fi-Auto-Battler. Komplett im Indie-Verfahren entwickelt — vom Design bis zum Steam-Release. Führe Armeen, kommandiere Generäle, erobern die Galaxie.',
     sectionGallery: 'Galerie', sectionGallerySub: 'Charakter-Roster',
     galleryNote: 'Klicke auf eine Kachel für das volle Bild. Pfeiltasten zum Navigieren.',
+    sectionVideo: 'Video', sectionVideoSub: 'Gameplay-Demo',
+    videoFallback: 'Ihr Browser unterstützt kein HTML-Video.',
+    musicTitle: 'Hintergrundmusik',
+    volLabel: 'LAUT',
     sectionArchive: 'Archiv', sectionArchiveSub: 'Persönliche Schriften',
     archiveNote: 'Informelle Veröffentlichungen. Kein Peer-Review — kann Fehler oder Auslassungen enthalten.',
     book1Name: 'Feldstatistik mit Visual Basic 6.0',
@@ -1343,6 +1485,10 @@ const i18n = {
     proj1Name: 'Automatic Battle: Galaxy General — Lanzamiento en STEAM', proj1Desc: 'Un auto-battler de ciencia ficción independiente. Desarrollo en solitario — del diseño al lanzamiento en Steam. Lidera ejércitos, comanda generales, conquista la galaxia.',
     sectionGallery: 'Galería', sectionGallerySub: 'Lista de Personajes',
     galleryNote: 'Haz clic en una imagen para verla completa. Usa las flechas para navegar.',
+    sectionVideo: 'Video', sectionVideoSub: 'Demostración de Juego',
+    videoFallback: 'Tu navegador no soporta video HTML.',
+    musicTitle: 'Música de Fondo',
+    volLabel: 'VOL',
     sectionArchive: 'Archivo', sectionArchiveSub: 'Escritos Personales',
     archiveNote: 'Publicaciones informales. Sin revisión por pares — pueden contener errores u omisiones.',
     book1Name: 'Estadística de Campo con Visual Basic 6.0',
@@ -1395,6 +1541,10 @@ const i18n = {
     proj1Name: 'Automatic Battle: Galaxy General — Uscita su STEAM', proj1Desc: 'Un auto-battler sci-fi standalone. Sviluppo completamente indipendente — dal design alla pubblicazione su Steam. Guida gli eserciti, comanda i generali, conquista la galassia.',
     sectionGallery: 'Galleria', sectionGallerySub: 'Lista Personaggi',
     galleryNote: 'Clicca su una tessera per aprire l\'immagine. Usa le frecce per navigare.',
+    sectionVideo: 'Video', sectionVideoSub: 'Demo di Gioco',
+    videoFallback: 'Il tuo browser non supporta i video HTML.',
+    musicTitle: 'Musica di Sfondo',
+    volLabel: 'VOL',
     sectionArchive: 'Archivio', sectionArchiveSub: 'Scritti Personali',
     archiveNote: 'Pubblicazioni informali. Non sottoposte a revisione — potrebbero contenere errori o omissioni.',
     book1Name: 'Statistica di Campo con Visual Basic 6.0',
@@ -1742,6 +1892,87 @@ function observeGalleryTiles() {
 }
 
 renderGallery();
+
+// ===== MUSIC PLAYER =====
+const musicTracks = [
+  'media/Zvezda Zheleznaya (Звезда Железная) 《不灭铁星》.mp3',
+  'media/龍虎の陣8分.mp3',
+  'media/永恒的光辉1 8.1分.mp3',
+  'media/Rithfidh na Finscéil Go Deo 8分.mp3',
+];
+
+let currentAudio = null;
+let currentTrackIdx = -1;
+let isPlaying = false;
+const musicBtn = document.getElementById('musicBtn');
+const musicPlayer = document.getElementById('musicPlayer');
+const volumeSlider = document.getElementById('volumeSlider');
+
+function toggleMusicPanel() {
+  musicPlayer.classList.toggle('open');
+}
+
+function playTrack(idx) {
+  if (currentAudio) { currentAudio.pause(); currentAudio.remove(); }
+  currentAudio = new Audio(musicTracks[idx]);
+  currentAudio.volume = volumeSlider.value / 100;
+  currentAudio.play().then(() => {
+    currentTrackIdx = idx;
+    isPlaying = true;
+    musicBtn.classList.add('playing');
+    updateTrackUI(idx);
+  }).catch(e => { /* autoplay blocked */ });
+  currentAudio.addEventListener('ended', () => {
+    const next = (currentTrackIdx + 1) % musicTracks.length;
+    playTrack(next);
+  });
+}
+
+function updateTrackUI(idx) {
+  document.querySelectorAll('.music-track').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+    el.querySelector('.music-track-btn').textContent = i === idx ? '⏸' : '▶';
+  });
+}
+
+function stopMusic() {
+  if (currentAudio) { currentAudio.pause(); currentAudio.remove(); currentAudio = null; }
+  currentTrackIdx = -1;
+  isPlaying = false;
+  musicBtn.classList.remove('playing');
+  updateTrackUI(-1);
+}
+
+musicBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (musicPlayer.classList.contains('open')) {
+    musicPlayer.classList.remove('open');
+  } else {
+    toggleMusicPanel();
+  }
+});
+
+document.addEventListener('click', (e) => {
+  if (!musicPlayer.contains(e.target) && e.target !== musicBtn) {
+    musicPlayer.classList.remove('open');
+  }
+});
+
+document.querySelectorAll('.music-track').forEach(el => {
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const idx = parseInt(el.getAttribute('data-track'));
+    if (currentTrackIdx === idx && isPlaying) {
+      stopMusic();
+    } else {
+      playTrack(idx);
+    }
+  });
+});
+
+volumeSlider.addEventListener('input', () => {
+  if (currentAudio) { currentAudio.volume = volumeSlider.value / 100; }
+});
 </script>
 </body>
 </html>
