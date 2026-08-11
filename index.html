@@ -1092,7 +1092,7 @@ section {
         <h2 class="contact-title" data-i18n="contactTitle">Establish Connection</h2>
         <p class="contact-sub" data-i18n="contactSub">Signal accepted. Awaiting transmission.</p>
         <div class="contact-links">
-          <a class="contact-link" href="mailto:65485390@qq.com">▸ <span data-i18n="contactEmail">EMAIL</span></a>
+          <a class="contact-link" id="email-link" href="mailto:65485390@qq.com" title="点击复制邮箱地址">▸ <span data-i18n="contactEmail">EMAIL</span> · 65485390@qq.com</a>
           <a class="contact-link" href="https://blog.csdn.net/weixin_42429467" target="_blank" rel="noopener">▸ <span data-i18n="contactCsdn">CSDN</span></a>
         </div>
         <p class="contact-footer" data-i18n="contactFooter">
@@ -1973,6 +1973,32 @@ document.querySelectorAll('.music-track').forEach(el => {
 volumeSlider.addEventListener('input', () => {
   if (currentAudio) { currentAudio.volume = volumeSlider.value / 100; }
 });
+
+// Email button: click to copy the address and show "copied" feedback.
+// Avoids the blank page that a bare mailto: opens when no mail client is configured.
+(function () {
+  var emailEl = document.getElementById('email-link');
+  if (!emailEl) return;
+  emailEl.addEventListener('click', function (e) {
+    e.preventDefault();
+    var email = '65485390@qq.com';
+    var label = emailEl.querySelector('span');
+    var backup = label ? label.textContent : '';
+    var flash = function () {
+      if (label) {
+        label.textContent = '已复制 ✓';
+        setTimeout(function () { label.textContent = backup; }, 1800);
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(email).then(flash).catch(function () {
+        window.location.href = 'mailto:' + email;
+      });
+    } else {
+      window.location.href = 'mailto:' + email;
+    }
+  });
+})();
 </script>
 </body>
 </html>
